@@ -42,6 +42,19 @@ export const LEGAL: LegalPage[] = [
       { h: "Corrections, retractions and right of reply", p: ["Errors are corrected with a visible notice. Material found to be unreliable may be retracted with an explanation. People and organisations named in our work may request a right of reply through the contact page."] },
       { h: "Seed material", p: ["Introductory explainers and Observatory profiles published at launch are foundational editorial material awaiting independent peer review, and are labelled as such."] },
     ] },
+  { slug: "refunds", title: "Payments and Refunds", summary: "How online payments, receipts and refunds work.",
+    sections: [
+      { h: "Status of this policy", p: ["Drafted as a starting point and not yet reviewed by Indian counsel. The Institute's legal form, tax-exemption status (such as 80G or 12A) and any FCRA status have not been confirmed. Until confirmed, no receipt is a tax-exemption certificate, and the Institute does not accept foreign contributions through this site."] },
+      { h: "Payments", p: ["Payments are processed by Razorpay. We never see or store your card, UPI or bank details. We record your name, email, amount, payment status and the provider's order and payment identifiers to issue a receipt and keep financial records."] },
+      { h: "Donations and memberships", p: ["Donations support the Institute's work and do not buy influence over research conclusions. Funders are disclosed as described in the Ethics and Independence page. Membership benefits are those stated on the plan at the time of purchase."] },
+      { h: "Refunds", p: ["If you paid in error or were charged twice, write to us through the contact page within 14 days with your reference and we will review a refund to the original payment method. Refunds are at the Institute's discretion unless the law requires otherwise."] },
+      { h: "Receipts", p: ["A receipt is emailed after a confirmed payment. It acknowledges payment only."] },
+    ] },
+  { slug: "newsletter", title: "Newsletter Notice", summary: "What you receive if you subscribe, and how to leave.",
+    sections: [
+      { h: "What you receive", p: ["Occasional updates on publications, events and programmes. We use double opt-in: you must confirm by clicking a link we email you before anything is sent."] },
+      { h: "Leaving", p: ["Every email carries an unsubscribe link that takes effect immediately. We keep only the minimum record that you unsubscribed so that we do not email you again."] },
+    ] },
   { slug: "accessibility", title: "Accessibility Statement", summary: "Our target and how to report a barrier.",
     sections: [
       { h: "Target", p: ["We aim for WCAG 2.2 level AA. The site supports keyboard navigation, visible focus, semantic headings, form labels, error summaries and reduced motion."] },

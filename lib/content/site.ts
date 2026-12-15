@@ -53,6 +53,8 @@ export const NAV: NavItem[] = [
     { label: "Industry", href: "/collaborate/startup-industry" }, { label: "Researchers", href: "/collaborate/researcher" },
     { label: "International Research", href: "/collaborate/international" }, { label: "Funding & Grants", href: "/collaborate/funding" } ] },
   { label: "Events", href: "/events" },
+  { label: "Training", href: "/training" },
+  { label: "Support", href: "/support", children: [{ label: "Membership & donations", href: "/support" }, { label: "Newsletter", href: "/newsletter" }, { label: "Request a speaker", href: "/collaborate/speaker-request" }, { label: "Experts", href: "/experts" }, { label: "Press kit", href: "/press" }, { label: "हिन्दी", href: "/hi" }] },
   { label: "News", href: "/news" },
   { label: "Join Us", href: "/join" },
 ];

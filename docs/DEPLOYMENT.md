@@ -57,3 +57,13 @@ Resend > Domains > add your institute domain and add the DNS records it shows (S
 
 ## 8. Before public launch (cannot be done by software)
 Indian legal review of the Privacy Notice and Terms (DPDP Act 2023 and Rules 2025, CERT-In directions); name, domain, entity and trademark checks; written consent for every named person; verification of all reference links against primary texts; independent review of seed articles and profiles; accessibility audit.
+
+
+## v4 additions: payments, newsletter, training
+
+1. Run SQL part 21 (`0004_growth`) in the Supabase SQL editor after parts 1 to 20.
+2. In Razorpay Dashboard (Test mode first): Settings > API Keys > generate. Add to Vercel: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`.
+3. Razorpay > Settings > Webhooks > add `https://YOUR-SITE/api/pay/webhook`, events `payment.captured`, `payment.failed`, `order.paid`, set a secret, and put the same secret in Vercel as `RAZORPAY_WEBHOOK_SECRET`.
+4. Redeploy. Make a Rs 100 test payment in Test mode and confirm it shows in Admin > Payments as paid with a receipt number.
+5. Create membership plans in Admin > Membership plans (price in paise; Rs 500 = 50000). No plans are pre-created and none have invented prices.
+6. Switch Razorpay to Live keys only after legal entity, bank account and KYC are complete.

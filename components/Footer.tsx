@@ -14,12 +14,12 @@ export function Footer() {
           <p className="mt-4 max-w-prose text-sm text-ivory/80">{SITE.footer}</p>
           <p className="mt-3 max-w-prose text-xs text-ivory/70">{SITE.notAgency}</p>
         </div>
-        <FooterCol title="Explore" links={[["Research", "/research"], ["Technology Observatory", "/observatory"], ["Publications", "/publications"], ["Programmes", "/programmes"], ["Events", "/events"], ["News", "/news"]]} />
-        <FooterCol title="Institute" links={[["About", "/about"], ["Governance", "/about/governance"], ["People", "/people"], ["Collaborate", "/collaborate"], ["Join us", "/join"], ["Contact", "/contact"]]} />
+        <FooterCol title="Explore" links={[["Research", "/research"], ["Technology Observatory", "/observatory"], ["Publications", "/publications"], ["Programmes", "/programmes"], ["Events", "/events"], ["News", "/news"], ["Training", "/training"], ["Newsletter", "/newsletter"]]} />
+        <FooterCol title="Institute" links={[["About", "/about"], ["Governance", "/about/governance"], ["People", "/people"], ["Collaborate", "/collaborate"], ["Join us", "/join"], ["Contact", "/contact"], ["Support us", "/support"], ["Press kit", "/press"], ["हिन्दी", "/hi"]]} />
       </div>
       <div className="border-t border-white/15">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-4 text-xs text-ivory/70 sm:px-6">
-          {[["Privacy", "/legal/privacy"], ["Terms", "/legal/terms"], ["Independence & disclaimer", "/legal/disclaimer"], ["Research ethics", "/legal/research-ethics"], ["Editorial policy & corrections", "/legal/editorial-policy"], ["Accessibility", "/legal/accessibility"]].map(([l, h]) => (
+          {[["Privacy", "/legal/privacy"], ["Payments & refunds", "/legal/refunds"], ["Terms", "/legal/terms"], ["Independence & disclaimer", "/legal/disclaimer"], ["Research ethics", "/legal/research-ethics"], ["Editorial policy & corrections", "/legal/editorial-policy"], ["Accessibility", "/legal/accessibility"]].map(([l, h]) => (
             <Link key={h} href={h} className="text-ivory/80 underline">{l}</Link>
           ))}
           <span className="ml-auto">Notice version {NOTICE_VERSION}</span>

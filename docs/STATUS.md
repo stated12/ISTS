@@ -21,3 +21,13 @@
 - Events, news and people are intentionally empty: nothing was invented. The site shows honest empty states, and you add real records in Admin.
 - Application forms store data and send acknowledgements, but reviewer conflict declarations are recorded by an admin, not self-service for reviewers yet.
 - No Sentry integration is wired (optional variable only).
+
+
+## v4 status (payments, newsletter, courses, experts, press, Hindi)
+
+Built: Razorpay order, verify and webhook routes with HMAC checks (unit tested); /support; membership plans (admin-managed, price read from the database); payments admin; double-opt-in newsletter with confirm, unsubscribe, CSV export and campaign send; training pages and admin; experts page; speaker-request and course-interest forms; reviewer conflict declaration and recommendation; event check-in by reference; press kit; Hindi landing page.
+
+Verified: type-check against stub types; 16 unit tests; 37 database security checks on a fresh install of all SQL parts.
+NOT verified: `next build`; any live Razorpay call (needs your keys); live email; browser rendering.
+
+Not built (honest): QR codes and certificates, video or learner-progress course platform, languages beyond one Hindi page, analytics, annual-report generator, podcast hub, donor CRM beyond the funding form. Hindi text is machine-drafted and needs a native reviewer. Tax receipts (80G) are NOT issued.

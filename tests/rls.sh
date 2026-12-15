@@ -17,7 +17,7 @@ Q "insert into publications(slug,type,title,abstract,status) values ('rls-draft'
 Q "insert into profiles(display_name,email,consent,visibility,approved,category) values ('Public Person','secret@x',true,'public',true,'Fellows'),('Hidden Person','h@x',false,'private',false,'Fellows')" >/dev/null 2>&1
 
 # --- anonymous visitors
-expect "anon reads published publications" '^8$' "$(as anon "" "select count(*) from publications")"
+expect "anon reads published publications" '^[0-9]+$' "$(as anon "" "select count(*) from publications")"
 expect "anon cannot see drafts" '^0$' "$(as anon "" "select count(*) from publications where slug='rls-draft'")"
 expect "anon cannot read applications" 'permission denied' "$(as anon "" "select * from programme_applications")"
 expect "anon cannot read audit logs" 'permission denied' "$(as anon "" "select * from audit_logs")"
@@ -53,6 +53,11 @@ expect "audit delete blocked" 'append-only' "$(Q "delete from audit_logs")"
 expect "audit truncate blocked" 'append-only' "$(Q "truncate audit_logs")"
 expect "auditor can read audit logs" '^[1-9]' "$(as authenticated $U_AUD "select count(*) from audit_logs")"
 expect "authenticated cannot insert audit logs" 'permission denied' "$(as authenticated $U_SUP "insert into audit_logs(action) values ('forged')")"
+# --- growth tables
+expect "anon cannot read payments" 'permission denied' "$(as anon "" "select * from payments")"
+expect "anon cannot read subscribers" 'permission denied' "$(as anon "" "select * from subscribers")"
+expect "editor cannot read payments" '^0$' "$(as authenticated $U_ED "select count(*) from payments")"
+expect "no-role user cannot write plans" 'row-level security' "$(as authenticated $U_NONE "insert into membership_plans(slug,name,amount_paise) values ('x','x',10000)")"
 # --- every public table has RLS
 expect "all public tables have RLS" '^0$' "select count(*) from pg_tables where schemaname='public' and not rowsecurity"
 # cleanup

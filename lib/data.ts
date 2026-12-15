@@ -83,3 +83,21 @@ export async function getPage(slug: string): Promise<{ title: string; body: stri
   const r = await rows<any>((db) => db.from("pages").select("*").eq("slug", slug).eq("status", "published").limit(1));
   const p = r?.[0]; return p ? { title: p.title, body: p.body, seoTitle: p.seo_title, seoDescription: p.seo_description } : null;
 }
+
+export type PlanView = { slug: string; name: string; description: string | null; amount_paise: number; billing: string };
+export async function getPlans(): Promise<PlanView[]> {
+  const r = await rows<any>((db) => db.from("membership_plans").select("slug,name,description,amount_paise,billing").eq("active", true).order("sort_order"));
+  return r ?? [];
+}
+export type CourseView = { slug: string; title: string; summary: string; description: string | null; audience: string | null; duration: string | null; format: string | null; priceNote: string | null; modules: { title: string; body: string | null }[] };
+const toCourse = (c: any, mods: any[] = []): CourseView => ({ slug: c.slug, title: c.title, summary: c.summary, description: c.description, audience: c.audience, duration: c.duration, format: c.format, priceNote: c.price_note, modules: mods.map((m) => ({ title: m.title, body: m.body })) });
+export async function getCourses(): Promise<CourseView[]> {
+  const r = await rows<any>((db) => db.from("courses").select("*").eq("status", "published").order("title"));
+  return (r ?? []).map((c) => toCourse(c));
+}
+export async function getCourse(slug: string): Promise<CourseView | null> {
+  const r = await rows<any>((db) => db.from("courses").select("*").eq("slug", slug).eq("status", "published").limit(1));
+  if (!r?.[0]) return null;
+  const m = await rows<any>((db) => db.from("course_modules").select("title,body,position").eq("course_id", r[0].id).order("position"));
+  return toCourse(r[0], m ?? []);
+}
