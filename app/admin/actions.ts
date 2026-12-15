@@ -28,7 +28,14 @@ export async function login(_p: Msg, fd: FormData): Promise<Msg> {
   if (!(await allow("admin-login", 10, 15))) { await audit(null, "auth.login_throttled", "auth", email); await alertOwner("Login attempts throttled", email); return { error: "Too many attempts. Try again in 15 minutes." }; }
   const sb = await supabaseServer();
   const { data, error } = await sb.auth.signInWithPassword({ email, password });
-  if (error || !data.user) { await audit(null, "auth.login_failed", "auth", email); return { error: "Email or password is incorrect." }; }
+  if (error || !data.user) {
+    await audit(null, "auth.login_failed", "auth", email, { reason: error?.message ?? "no user" });
+    const m = (error?.message ?? "").toLowerCase();
+    if (m.includes("not confirmed")) return { error: "This account's email is not confirmed yet. In Supabase, open Authentication > Users, open the user and confirm the email (or recreate it with Auto Confirm ticked)." };
+    if (m.includes("invalid api key") || m.includes("jwt") || m.includes("fetch failed") || m.includes("failed to fetch")) return { error: "The site cannot reach Supabase with its current settings. Check NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in Vercel belong to the same project where you created the user, then redeploy." };
+    if (m.includes("banned") || m.includes("disabled")) return { error: "This account is disabled." };
+    return { error: "Email or password is incorrect, or this user does not exist in the Supabase project this site is connected to." };
+  }
   const { data: roles } = await supabaseAdmin().from("user_role_assignments").select("role").eq("user_id", data.user.id);
   if (!roles?.length) { await sb.auth.signOut(); await audit({ id: data.user.id, email }, "auth.login_denied_no_role", "auth", data.user.id); return { error: "This account has no admin access." }; }
   await audit({ id: data.user.id, email }, "auth.login", "auth", data.user.id);

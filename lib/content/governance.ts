@@ -8,5 +8,5 @@ export const BODIES = [
   { slug: "finance-audit", name: "Finance & Audit Committee", role: "Budget oversight, donor restrictions, procurement and annual reporting." },
   { slug: "youth-fellowship-council", name: "Youth & Fellowship Council", role: "Early-career research participation and programme feedback." },
 ];
-export const PEOPLE_CATEGORIES = ["Governing Council", "Advisory Council", "Research Council", "Fellows", "Visiting Scholars", "Contributors"];
+export const PEOPLE_CATEGORIES = ["Founder", "Governing Council", "Advisory Council", "Research Council", "Fellows", "Visiting Scholars", "Contributors"];
 export const ANNOUNCE = "Appointments to be announced";

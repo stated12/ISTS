@@ -4,6 +4,7 @@ import { HOME_INTRO, HOME_PANELS, SITE } from "@/lib/content/site";
 import { getDivisions, getPublications, getTechs, getProgramme } from "@/lib/data";
 import { TOPICS } from "@/lib/content/topics";
 import { DivisionIcon } from "@/components/Icons";
+import { TEAM } from "@/lib/content/team";
 
 export const revalidate = 300;
 export const metadata = { title: { absolute: "ISTS Institute: Strategic Foresight • Security Innovation • Responsible Technology" }, description: "Independent research and collaboration at the intersection of future defence technologies, internal security, emerging technology and national resilience." };
@@ -71,6 +72,18 @@ export default async function Home() {
         <div className="mt-6 flex flex-wrap gap-2">{techs.map((t) => <Link key={t.slug} href={`/observatory/${t.slug}`} className="rounded-full border border-line bg-ivory px-4 py-2 text-sm no-underline hover:border-navy-2">{t.title}</Link>)}</div>
         <h3 className="mt-10 text-xl">Topic hubs</h3>
         <div className="mt-3 flex flex-wrap gap-2">{TOPICS.map((t) => <Link key={t.slug} href={`/topics/${t.slug}`} className="rounded-full bg-navy px-4 py-2 text-sm text-ivory no-underline">{t.title}</Link>)}</div>
+      </Section>
+      <Section>
+        <div className="flex items-end justify-between gap-4"><h2 className="text-3xl">Founder and advisers</h2><Link href="/people">All people</Link></div>
+        <div className="mt-6 grid gap-5 sm:grid-cols-3">
+          {TEAM.map((t) => (
+            <div key={t.slug} className="rounded-lg border border-line bg-paper p-5 text-center">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={t.photo} alt={t.alt} width={240} height={240} loading="lazy" className="mx-auto h-40 w-40 rounded-full object-cover ring-4 ring-[#f3e9cf]" />
+              <h3 className="mt-4 text-xl">{t.name}</h3><p className="text-sm font-semibold text-gold-ink">{t.designation ?? t.category}</p>
+            </div>
+          ))}
+        </div>
       </Section>
       <section aria-label="Closing banner" className="bg-navy text-ivory">
         <div className="tricolour" aria-hidden="true" />

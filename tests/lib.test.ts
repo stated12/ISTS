@@ -59,7 +59,7 @@ test("references are unique-looking and well formed", () => {
 });
 test("seed content meets the acceptance counts", () => {
   assert.equal(DIVISIONS.length, 7);
-  assert.ok(ARTICLES.length >= 8);
+  assert.ok(ARTICLES.length >= 14);
   assert.ok(TECHS.length >= 10);
   assert.equal(PROGRAMMES.length, 7);
   for (const d of DIVISIONS) assert.ok(d.questions.length >= 3 && d.reading.length >= 2, d.slug);
