@@ -11,13 +11,15 @@ export function Section({ children, tone = "ivory", className = "", id }: { chil
 }
 export function PageHeader({ eyebrow, title, lead, children }: { eyebrow?: string; title: string; lead?: string; children?: ReactNode }) {
   return (
-    <div className="border-b border-line bg-paper">
+    <div className="bg-gradient-to-b from-paper to-[#f4efe2]">
+      <div className="tricolour" aria-hidden="true" />
       <Container className="py-10 sm:py-14">
         {eyebrow && <p className="mb-2 text-sm font-semibold uppercase tracking-[0.14em] text-gold-ink">{eyebrow}</p>}
         <h1 className="max-w-3xl text-3xl sm:text-5xl">{title}</h1>
         {lead && <p className="mt-4 max-w-3xl text-lg text-slate">{lead}</p>}
         {children}
       </Container>
+      <div className="h-px bg-line" aria-hidden="true" />
     </div>
   );
 }
@@ -34,8 +36,8 @@ export function Notice({ children, tone = "info" }: { children: ReactNode; tone?
   const c = tone === "warn" ? "border-gold bg-[#fbf3de]" : tone === "error" ? "border-danger bg-[#fdecec]" : tone === "ok" ? "border-[#2f7d4f] bg-[#e9f6ee]" : "border-navy-2 bg-[#eaeff7]";
   return <div role={tone === "error" ? "alert" : "note"} className={`rounded-md border-l-4 px-4 py-3 text-sm ${c}`}>{children}</div>;
 }
-export function Button({ href, children, variant = "primary" }: { href: string; children: ReactNode; variant?: "primary" | "ghost" | "light" }) {
-  const c = variant === "primary" ? "bg-navy text-ivory hover:bg-navy-2" : variant === "light" ? "bg-ivory text-navy hover:bg-white" : "border border-navy text-navy hover:bg-navy hover:text-ivory";
+export function Button({ href, children, variant = "primary" }: { href: string; children: ReactNode; variant?: "primary" | "ghost" | "light" | "gold" | "outline-light" }) {
+  const c = variant === "gold" ? "bg-gold text-navy hover:brightness-110" : variant === "outline-light" ? "border border-ivory/70 bg-white/5 text-ivory hover:bg-white/15" : variant === "primary" ? "bg-navy text-ivory hover:bg-navy-2" : variant === "light" ? "bg-ivory text-navy hover:bg-white" : "border border-navy text-navy hover:bg-navy hover:text-ivory";
   return <Link href={href} className={`inline-flex min-h-11 items-center rounded-md px-5 py-2.5 text-sm font-semibold no-underline ${c}`}>{children}</Link>;
 }
 export function RefList({ refs, title = "References" }: { refs: Ref[]; title?: string }) {

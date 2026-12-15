@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { SITE } from "@/lib/content/site";
 import { NOTICE_VERSION } from "@/lib/content/legal";
+import { Logo } from "./Logo";
 
 export function Footer() {
   return (
     <footer className="mt-0 bg-navy text-ivory">
+      <div className="tricolour" aria-hidden="true" />
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
         <div className="lg:col-span-2">
-          <p className="font-serif text-xl font-bold">{SITE.name}</p>
+          <div className="flex items-center gap-3"><Logo size={56} /><p className="font-serif text-xl font-bold text-ivory">{SITE.name}</p></div>
           <p className="mt-1 text-sm text-ivory/80">{SITE.descriptor}</p>
           <p className="mt-4 max-w-prose text-sm text-ivory/80">{SITE.footer}</p>
           <p className="mt-3 max-w-prose text-xs text-ivory/70">{SITE.notAgency}</p>

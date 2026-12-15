@@ -3,6 +3,7 @@ import { Button, Card, Container, Section, Badge, fmtDate } from "@/components/u
 import { HOME_INTRO, HOME_PANELS, SITE } from "@/lib/content/site";
 import { getDivisions, getPublications, getTechs, getProgramme } from "@/lib/data";
 import { TOPICS } from "@/lib/content/topics";
+import { DivisionIcon } from "@/components/Icons";
 
 export const revalidate = 300;
 export const metadata = { title: { absolute: "ISTS Institute: Strategic Foresight • Security Innovation • Responsible Technology" }, description: "Independent research and collaboration at the intersection of future defence technologies, internal security, emerging technology and national resilience." };
@@ -12,16 +13,32 @@ export default async function Home() {
   const flagship = await getProgramme("india-future-security-review");
   return (
     <>
-      <section className="bg-navy text-ivory">
-        <Container className="py-16 sm:py-24">
-          <p className="mb-4 text-sm font-semibold uppercase tracking-[0.16em] text-gold">{SITE.descriptor}</p>
-          <h1 className="max-w-4xl text-4xl text-ivory sm:text-6xl">Securing Tomorrow Through Strategic Thinking and Responsible Innovation.</h1>
-          <p className="mt-6 max-w-3xl text-lg text-ivory/85 sm:text-xl">Independent research and collaboration at the intersection of future defence technologies, internal security, emerging technology and national resilience.</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button href="/research" variant="light">Explore Research</Button>
-            <Link href="/observatory" className="inline-flex min-h-11 items-center rounded-md border border-ivory/60 px-5 text-sm font-semibold text-ivory no-underline hover:bg-white/10">Explore the Technology Observatory</Link>
-            <Link href="/collaborate" className="inline-flex min-h-11 items-center rounded-md border border-ivory/60 px-5 text-sm font-semibold text-ivory no-underline hover:bg-white/10">Collaborate with the Institute</Link>
+      <section className="relative overflow-hidden bg-gradient-to-br from-navy via-[#12284a] to-navy-2 text-ivory">
+        <div className="hero-glow pointer-events-none absolute inset-y-0 right-0 hidden w-1/2 lg:block" aria-hidden="true" />
+        <Container className="relative grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-[1.35fr_0.65fr]">
+          <div>
+            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-gold sm:text-sm">{SITE.descriptor}</p>
+            <h1 className="max-w-3xl text-4xl leading-tight !text-ivory sm:text-5xl lg:text-6xl">Securing Tomorrow Through Strategic Thinking and Responsible Innovation.</h1>
+            <p className="mt-6 max-w-2xl text-lg text-ivory/90 sm:text-xl">Independent research and collaboration at the intersection of future defence technologies, internal security, emerging technology and national resilience.</p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <Button href="/research" variant="gold">Explore Research</Button>
+              <Button href="/observatory" variant="outline-light">Technology Observatory</Button>
+              <Button href="/collaborate" variant="outline-light">Collaborate with us</Button>
+            </div>
+            <p className="mt-6 max-w-xl text-xs text-ivory/70">An independent research initiative. Not a government agency. No official affiliation is implied.</p>
           </div>
+          <div className="order-first flex justify-center lg:order-none">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/logo-shield-lg.webp" alt="ISTS Institute shield logo" width={300} height={367} className="h-auto w-44 drop-shadow-[0_10px_30px_rgba(184,145,58,0.35)] sm:w-56 lg:w-72" />
+          </div>
+        </Container>
+        <div className="tricolour" aria-hidden="true" />
+      </section>
+      <section className="border-b border-line bg-paper" aria-label="At a glance">
+        <Container className="grid grid-cols-2 gap-px py-0 text-center sm:grid-cols-4">
+          {[[divs.length, "research divisions"], [techs.length, "technology profiles"], [pubs.length, "introductory explainers"], [7, "proposed programmes"]].map(([n, l]) => (
+            <div key={String(l)} className="px-2 py-5"><p className="font-serif text-3xl font-bold text-navy">{n}</p><p className="text-xs uppercase tracking-wide text-slate">{l}</p></div>
+          ))}
         </Container>
       </section>
       <Section tone="white">
@@ -33,7 +50,7 @@ export default async function Home() {
       <Section>
         <h2 className="text-3xl">Seven research divisions</h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {divs.map((d) => <Card key={d.slug} href={`/research/${d.slug}`}><h3 className="text-lg">{d.name}</h3><p className="mt-2 text-sm text-slate">{d.summary}</p></Card>)}
+          {divs.map((d) => <Card key={d.slug} href={`/research/${d.slug}`}><span className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-lg bg-navy text-gold"><DivisionIcon slug={d.slug} /></span><h3 className="text-lg">{d.name}</h3><p className="mt-2 text-sm text-slate">{d.summary}</p></Card>)}
         </div>
       </Section>
       <Section tone="white">
@@ -55,6 +72,15 @@ export default async function Home() {
         <h3 className="mt-10 text-xl">Topic hubs</h3>
         <div className="mt-3 flex flex-wrap gap-2">{TOPICS.map((t) => <Link key={t.slug} href={`/topics/${t.slug}`} className="rounded-full bg-navy px-4 py-2 text-sm text-ivory no-underline">{t.title}</Link>)}</div>
       </Section>
+      <section aria-label="Closing banner" className="bg-navy text-ivory">
+        <div className="tricolour" aria-hidden="true" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/india-gate.jpg" alt="India Gate in warm evening light, framed by trees and the colours of the national flag" width={1199} height={168} className="h-32 w-full object-cover sm:h-48 lg:h-56" />
+        <Container className="py-10 text-center">
+          <p className="mx-auto max-w-3xl font-serif text-2xl text-ivory sm:text-3xl">A knowledge, research and innovation platform for India&apos;s defence, security and technological resilience.</p>
+          <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row"><Button href="/collaborate" variant="gold">Work with the Institute</Button><Button href="/contact" variant="outline-light">Contact us</Button></div>
+        </Container>
+      </section>
     </>
   );
 }
