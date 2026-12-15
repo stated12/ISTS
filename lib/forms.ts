@@ -1,0 +1,68 @@
+export type FieldType = "text" | "email" | "textarea" | "select" | "url" | "file";
+export type Field = { name: string; label: string; type: FieldType; required?: boolean; options?: string[]; max?: number; help?: string };
+export type FormDef = {
+  slug: string; title: string; kind: string; purpose: string; eligibility: string; retention: string;
+  warning?: string; fields: Field[]; allowFile?: boolean;
+};
+
+const ORG: Field[] = [
+  { name: "organisation", label: "Organisation", type: "text", required: true, max: 160 },
+  { name: "website", label: "Website", type: "url", max: 200 },
+];
+const NAME: Field[] = [
+  { name: "full_name", label: "Full name", type: "text", required: true, max: 120 },
+  { name: "email", label: "Email address", type: "email", required: true, max: 200 },
+];
+const MSG = (label = "Message"): Field => ({ name: "message", label, type: "textarea", required: true, max: 4000 });
+const SENS = "Do not include classified, export-controlled, personal, proprietary or confidential material in this form.";
+
+export const FORMS: Record<string, FormDef> = {
+  university: { slug: "university", title: "University collaboration", kind: "university", purpose: "Propose a research collaboration between your institution and the Institute.", eligibility: "Recognised universities, colleges and research institutions.", retention: "Retained for up to 3 years after the final decision, then deleted or anonymised.",
+    fields: [...NAME, ...ORG, { name: "department", label: "Department", type: "text", max: 160 }, { name: "area", label: "Area of interest", type: "select", required: true, options: ["Future defence technologies", "Internal security & critical infrastructure", "Cybersecurity & digital sovereignty", "AI, robotics & autonomous systems", "Emerging & strategic technologies", "Disaster resilience & humanitarian security", "Strategic policy & future studies"] }, MSG("Proposed collaboration")] },
+  researcher: { slug: "researcher", title: "Researcher registration", kind: "researcher", purpose: "Register as a researcher interested in the Institute's work.", eligibility: "Researchers, academics and practitioners working in a relevant field.", retention: "Retained for up to 3 years or until you ask for removal.",
+    fields: [...NAME, { name: "affiliation", label: "Current affiliation", type: "text", required: true, max: 160 }, { name: "expertise", label: "Areas of expertise", type: "textarea", required: true, max: 1500 }, { name: "profile_url", label: "Public profile link", type: "url", max: 200 }] },
+  "startup-industry": { slug: "startup-industry", title: "Startup, MSME and industry enquiry", kind: "startup-industry", purpose: "Start a conversation about collaboration, research or responsible innovation.", eligibility: "Registered startups, MSMEs and industry organisations.", retention: "Retained for up to 3 years after the final decision.", warning: SENS,
+    fields: [...NAME, ...ORG, { name: "stage", label: "Stage", type: "select", options: ["Idea", "Prototype", "Pilot", "Commercial", "Not applicable"] }, MSG("How would you like to collaborate?")] },
+  "technology-submission": { slug: "technology-submission", title: "Technology submission", kind: "technology-submission", purpose: "Submit a publicly documented technology for a foundational Observatory review.", eligibility: "Technologies with public documentation. Assessment is an evidence summary, not a certification, procurement endorsement or security clearance.", retention: "Retained for up to 3 years after the final decision.", allowFile: true,
+    warning: "Do not submit classified, export-controlled, personal, proprietary or confidential material. For sensitive questions, use the contact page and describe the question in general terms without attaching documents.",
+    fields: [...NAME, ...ORG, { name: "technology", label: "Technology name", type: "text", required: true, max: 160 }, { name: "category", label: "Category", type: "text", required: true, max: 120 }, { name: "summary", label: "Public summary", type: "textarea", required: true, max: 3000 }, { name: "public_sources", label: "Links to public documentation", type: "textarea", required: true, max: 2000 }, { name: "claimed_maturity", label: "Your view of maturity (not treated as an assessment)", type: "select", options: ["Concept", "Early Research", "Laboratory Demonstration", "Prototype", "Pilot", "Established Deployment", "Unsure"] }, { name: "attachment", label: "Optional public PDF (max 5 MB)", type: "file" }] },
+  fellowship: { slug: "fellowship", title: "Fellowship interest", kind: "fellowship", purpose: "Register interest in the Young Strategic Thinkers Fellowship. No call is open yet, and no stipend is promised.", eligibility: "Early-career researchers. Final eligibility will be published with the call.", retention: "Retained for up to 2 years or until the call closes.",
+    fields: [...NAME, { name: "institution", label: "Institution or employer", type: "text", required: true, max: 160 }, { name: "stage", label: "Career stage", type: "select", required: true, options: ["Undergraduate", "Postgraduate", "Doctoral", "Early-career professional"] }, { name: "interest", label: "Research interest", type: "textarea", required: true, max: 2000 }] },
+  "event-participation": { slug: "event-participation", title: "Event participation", kind: "event-participation", purpose: "Offer to speak at or take part in an Institute event.", eligibility: "Open to researchers and practitioners. Speakers are published only with written consent.", retention: "Retained for up to 2 years.",
+    fields: [...NAME, { name: "affiliation", label: "Affiliation", type: "text", max: 160 }, { name: "topic", label: "Proposed topic", type: "text", required: true, max: 200 }, MSG("Details")] },
+  reviewer: { slug: "reviewer", title: "Reviewer application", kind: "reviewer", purpose: "Apply to review Institute publications.", eligibility: "Qualified subject experts with no undeclared conflicts.", retention: "Retained for up to 3 years.",
+    fields: [...NAME, { name: "affiliation", label: "Affiliation", type: "text", required: true, max: 160 }, { name: "expertise", label: "Review expertise", type: "textarea", required: true, max: 1500 }, { name: "conflicts", label: "Conflicts of interest to declare (write 'none' if none)", type: "textarea", required: true, max: 1500 }] },
+  media: { slug: "media", title: "Media enquiry", kind: "media", purpose: "Contact the Institute for press and media requests.", eligibility: "Journalists and media organisations.", retention: "Retained for up to 2 years.",
+    fields: [...NAME, { name: "outlet", label: "Outlet", type: "text", required: true, max: 160 }, { name: "deadline", label: "Deadline", type: "text", max: 80 }, MSG("Enquiry")] },
+  contact: { slug: "contact", title: "Contact the Institute", kind: "contact", purpose: "General questions, corrections and sensitive questions.", eligibility: "Anyone.", retention: "Retained for up to 2 years.", warning: SENS,
+    fields: [...NAME, { name: "topic", label: "Topic", type: "select", required: true, options: ["General question", "Research", "Collaboration", "Correction or right of reply", "Privacy request", "Sensitive question (describe generally)"] }, MSG()] },
+  international: { slug: "international", title: "International research collaboration", kind: "international", purpose: "Propose an international research partnership.", eligibility: "Research institutions and think tanks. Partnerships are subject to legal and export-control review.", retention: "Retained for up to 3 years.",
+    fields: [...NAME, ...ORG, { name: "country", label: "Country", type: "text", required: true, max: 80 }, MSG("Proposal")] },
+  funding: { slug: "funding", title: "Funding and grants enquiry", kind: "funding", purpose: "Ask about supporting the Institute. Funding is disclosed and does not influence research conclusions.", eligibility: "Foundations, institutions and individuals. Gifts are reviewed against the conflicts and independence policy.", retention: "Retained for up to 7 years for audit purposes.",
+    fields: [...NAME, ...ORG, MSG("Enquiry")] },
+  careers: { slug: "careers", title: "Careers and internships", kind: "careers", purpose: "Express interest in working or interning with the Institute. No vacancies are currently advertised.", eligibility: "Open to all.", retention: "Retained for up to 1 year.",
+    fields: [...NAME, { name: "interest", label: "Type", type: "select", required: true, options: ["Career", "Internship", "Visiting scholar"] }, { name: "background", label: "Background", type: "textarea", required: true, max: 2500 }, { name: "profile_url", label: "Public profile link", type: "url", max: 200 }] },
+};
+export const FORM_LIST = Object.values(FORMS);
+export const MAX_FILE_BYTES = 5 * 1024 * 1024;
+export const ALLOWED_FILE_TYPES = ["application/pdf"];
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+export type Validation = { ok: boolean; errors: Record<string, string>; clean: Record<string, string> };
+
+export function validate(form: FormDef, input: Record<string, unknown>): Validation {
+  const errors: Record<string, string> = {};
+  const clean: Record<string, string> = {};
+  for (const f of form.fields) {
+    if (f.type === "file") continue;
+    const raw = typeof input[f.name] === "string" ? (input[f.name] as string).trim() : "";
+    if (!raw) { if (f.required) errors[f.name] = `${f.label} is required.`; continue; }
+    if (f.max && raw.length > f.max) { errors[f.name] = `${f.label} must be ${f.max} characters or fewer.`; continue; }
+    if (f.type === "email" && !EMAIL.test(raw)) { errors[f.name] = "Enter a valid email address."; continue; }
+    if (f.type === "url") { try { const u = new URL(raw); if (!["http:", "https:"].includes(u.protocol)) throw 0; } catch { errors[f.name] = "Enter a full link starting with https://"; continue; } }
+    if (f.type === "select" && f.options && !f.options.includes(raw)) { errors[f.name] = "Choose one of the listed options."; continue; }
+    clean[f.name] = raw;
+  }
+  if (input.consent !== "on" && input.consent !== "true") errors.consent = "You must accept the consent and privacy notice to continue.";
+  return { ok: Object.keys(errors).length === 0, errors, clean };
+}

@@ -1,0 +1,9 @@
+// Default notification templates (seeded into email_templates; admins may edit them there).
+export const EMAIL_TEMPLATES: [string, string, string][] = [
+  ["application_received", "We received your {{kind}} (ref {{reference}})", "Dear {{name}},\n\nThank you. We have received your submission. Your reference is {{reference}}.\n\nWhat happens next: our team checks completeness, then assigns the submission for review. We will email you if we need more information or when the status changes. Please quote your reference in any message.\n\nThis is an automated acknowledgement. It is not a decision or a commitment.\n\nISTS Institute"],
+  ["status_changed", "Update on {{reference}}: {{status}}", "Dear {{name}},\n\nThe status of {{reference}} is now: {{status}}.\n{{reason}}\n\nIf you have a question, reply to this email or use the contact page and quote your reference.\n\nISTS Institute"],
+  ["clarification_requested", "More information needed for {{reference}}", "Dear {{name}},\n\nWe need the following to continue: {{reason}}\n\nPlease reply to this email. Do not send classified, export-controlled, personal or confidential documents.\n\nISTS Institute"],
+  ["event_registration", "Registration confirmed: {{event}} (ref {{reference}})", "Dear {{name}},\n\nYou are registered for {{event}}.\nWhen: {{when}}\nWhere: {{where}}\n\nAccessibility and cancellation details are on the event page. Reply to this email to cancel or to ask for adjustments.\n\nISTS Institute"],
+  ["reviewer_invitation", "Invitation to review: {{subject}}", "Dear {{name}},\n\nYou are invited to review {{subject}}. Reviews are confidential. Please declare any conflict of interest before you begin. Due date: {{due}}.\n\nISTS Institute"],
+  ["admin_security_alert", "Security alert: {{event}}", "A security-relevant event occurred: {{event}} at {{at}} for {{who}}. If this was not expected, disable the account and review the audit log."],
+];
