@@ -29,11 +29,14 @@ export function SupportForm({ plans, enabled = true }: { plans: Plan[]; enabled?
       if (!(await loadCheckout())) { setMsg({ ok: false, text: "Could not load the payment window. Check your connection." }); return; }
       const rz = new window.Razorpay({
         key: o.keyId, amount: o.amount, currency: "INR", order_id: o.orderId, name: "ISTS Institute", description: kind === "membership" ? "Membership" : "Donation",
-        prefill: { name: o.name, email: o.email }, theme: { color: "#0f1f3a" },
+        prefill: { name: o.name, email: o.email }, theme: { color: "#0f1f3a" }, retry: { enabled: false },
         handler: async (resp: any) => {
+          try { rz.close?.(); } catch {}
+          setMsg({ ok: true, text: "Payment received. Confirming with the bank…" });
           const v = await fetch("/api/pay/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ order_id: resp.razorpay_order_id, payment_id: resp.razorpay_payment_id, signature: resp.razorpay_signature }) });
           const j = await v.json();
           setMsg(v.ok ? { ok: true, text: `Thank you. Payment confirmed. Reference ${j.reference}. A receipt is being emailed to you.` } : { ok: false, text: j.error || "Could not confirm the payment." });
+          try { window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" }); } catch {}
         },
         modal: { ondismiss: () => setBusy(false) },
       });
