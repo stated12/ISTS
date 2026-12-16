@@ -39,6 +39,10 @@ export async function POST(req: Request) {
     if (!r.ok || !order.id) return NextResponse.json({ error: "The payment provider declined to create the order." }, { status: 502 });
   } catch { return NextResponse.json({ error: "Could not reach the payment provider." }, { status: 502 }); }
   const { error } = await db.from("payments").insert({ reference, kind, plan_id: planId, amount_paise: paise, status: "created", razorpay_order_id: order.id, payer_name: name, payer_email: email, note: String(b.note ?? "").slice(0, 300) || null, consent_notice_version: NOTICE_VERSION });
-  if (error) return NextResponse.json({ error: "Could not record the payment. You have not been charged." }, { status: 500 });
+  if (error) {
+    console.error("payments insert failed", error.code, error.message);
+    const missing = /relation|does not exist|schema cache|could not find/i.test(error.message);
+    return NextResponse.json({ error: missing ? "Payment records are not set up yet: the database step (SQL part 21) has not been run. You have not been charged." : "Could not record the payment. You have not been charged." }, { status: 500 });
+  }
   return NextResponse.json({ orderId: order.id, keyId, amount: paise, reference, name, email });
 }
