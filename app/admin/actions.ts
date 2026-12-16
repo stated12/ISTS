@@ -12,6 +12,8 @@ import { can, ROLES } from "@/lib/rbac";
 import { checkTransition } from "@/lib/status";
 import { byKey, slugify } from "@/lib/admin/resources";
 import { sendEmail, sendTemplate } from "@/lib/email";
+import { createClient } from "@supabase/supabase-js";
+import { SUPABASE_URL, SUPABASE_ANON } from "@/lib/supabase/env";
 
 export type Msg = { ok?: boolean; error?: string; notice?: string };
 const site = () => (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, "");
@@ -88,6 +90,42 @@ export async function bootstrap(_p: Msg, fd: FormData): Promise<Msg> {
   await db.from("user_role_assignments").upsert({ user_id: uid, role: "super_admin", scope: "" }, { onConflict: "user_id,role,scope" });
   await audit({ id: uid, email }, "bootstrap.super_admin_created", "user", uid);
   return { ok: true, notice: `An email has been sent to ${email}. Open the link, set a strong password, then delete ADMIN_BOOTSTRAP_SECRET from your environment. The bootstrap page closes itself once a Super Administrator exists.` };
+}
+
+// ---------- emergency recovery (works without email; needs the one-time secret) ----------
+// Sets the password of ADMIN_BOOTSTRAP_EMAIL directly through the service role, confirms the email, grants Super Administrator,
+// then tests a real sign-in so that a project/key mismatch is reported precisely. Remove ADMIN_BOOTSTRAP_SECRET afterwards.
+export async function recover(_p: Msg, fd: FormData): Promise<Msg> {
+  const expected = process.env.ADMIN_BOOTSTRAP_SECRET; const email = (process.env.ADMIN_BOOTSTRAP_EMAIL || "").toLowerCase();
+  if (!adminConfigured() || !expected || !email) return { error: "Recovery is not enabled. Set ADMIN_BOOTSTRAP_SECRET and ADMIN_BOOTSTRAP_EMAIL in Vercel and redeploy." };
+  if (!(await allow("recover", 5, 60))) return { error: "Too many attempts. Try again in an hour." };
+  const given = Buffer.from(String(fd.get("secret") ?? "")); const want = Buffer.from(expected);
+  if (given.length !== want.length || !timingSafeEqual(given, want)) { await audit(null, "recover.bad_secret"); return { error: "Incorrect secret." }; }
+  const pw = String(fd.get("password") ?? ""); const pw2 = String(fd.get("confirm") ?? "");
+  if (pw !== pw2) return { error: "The two passwords do not match." };
+  if (!strongPw(pw)) return { error: "Use at least 12 characters with upper-case, lower-case and a number." };
+  const db = supabaseAdmin(); const host = (() => { try { return new URL(SUPABASE_URL).host; } catch { return "(invalid URL)"; } })();
+  let uid: string | undefined; let created = false;
+  const list = await db.auth.admin.listUsers({ page: 1, perPage: 1000 });
+  if (list.error) return { error: `The site could not talk to Supabase (${host}) with its service-role key: ${list.error.message}. The SUPABASE_SERVICE_ROLE_KEY and NEXT_PUBLIC_SUPABASE_URL in Vercel must come from the same project.` };
+  uid = list.data.users.find((u) => (u.email ?? "").toLowerCase() === email)?.id;
+  if (uid) {
+    const { error } = await db.auth.admin.updateUserById(uid, { password: pw, email_confirm: true, ban_duration: "none" });
+    if (error) return { error: `Could not update the user: ${error.message}` };
+  } else {
+    const { data, error } = await db.auth.admin.createUser({ email, password: pw, email_confirm: true });
+    if (error || !data.user) return { error: `Could not create the user: ${error?.message ?? "unknown"}` };
+    uid = data.user.id; created = true;
+  }
+  const { error: re } = await db.from("user_role_assignments").upsert({ user_id: uid, role: "super_admin", scope: "" }, { onConflict: "user_id,role,scope" });
+  if (re) return { error: `Password set, but the role could not be granted: ${re.message}. Run SQL parts 1 to 21 in the same Supabase project.` };
+  // Real sign-in test with the public (anon) key, exactly as the login page does.
+  const probe = createClient(SUPABASE_URL, SUPABASE_ANON, { auth: { persistSession: false, autoRefreshToken: false } });
+  const t = await probe.auth.signInWithPassword({ email, password: pw });
+  await audit({ id: uid, email }, "recover.password_set", "user", uid, { created, signInTest: t.error ? "failed" : "ok" });
+  await alertOwner("Admin password reset through recovery", email);
+  if (t.error) return { error: `Password and role were set in project ${host}, but the sign-in test failed: ${t.error.message}. NEXT_PUBLIC_SUPABASE_ANON_KEY in Vercel is probably from a different project than NEXT_PUBLIC_SUPABASE_URL. Copy both again from Supabase > Project Settings > API, redeploy, then retry.` };
+  return { ok: true, notice: `Done for ${email} in project ${host}${created ? " (user was created)" : ""}. Sign-in test passed. Go to /admin/login and sign in with the password you just set. Then delete ADMIN_BOOTSTRAP_SECRET in Vercel.` };
 }
 
 // ---------- generic content records ----------

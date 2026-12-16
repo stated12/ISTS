@@ -13,7 +13,7 @@ function loadCheckout(): Promise<boolean> {
 const inr = (p: number) => "₹" + (p / 100).toLocaleString("en-IN");
 const field = "mt-1 w-full rounded border border-line bg-white px-3 py-3 text-base";
 
-export function SupportForm({ plans }: { plans: Plan[] }) {
+export function SupportForm({ plans, enabled = true }: { plans: Plan[]; enabled?: boolean }) {
   const [kind, setKind] = useState<"donation" | "membership">(plans.length ? "membership" : "donation");
   const [plan, setPlan] = useState(plans[0]?.slug ?? "");
   const [amount, setAmount] = useState("");
@@ -65,7 +65,8 @@ export function SupportForm({ plans }: { plans: Plan[] }) {
       <label className="block text-sm font-semibold">Email for your receipt<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" className={field} /></label>
       <label className="flex items-start gap-3 text-sm"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} required className="mt-1 h-5 w-5" />
         <span>I have read the <a href="/legal/privacy" className="underline">Privacy Notice</a> and <a href="/legal/refunds" className="underline">Payments and Refunds</a> policy, and consent to my details being used to process this payment and send a receipt.</span></label>
-      <button disabled={busy} className="min-h-12 w-full rounded bg-navy px-6 font-semibold text-white disabled:opacity-60">{busy ? "Please wait…" : "Continue to secure payment"}</button>
+      <button disabled={busy || !enabled} className="min-h-12 w-full rounded bg-navy px-6 font-semibold text-white disabled:opacity-60">{busy ? "Please wait…" : "Continue to secure payment"}</button>
+      {!enabled && <p role="status" className="rounded border border-amber-700 bg-amber-50 p-3 text-sm text-amber-900">The payment button is switched off because the payment keys are not yet set on the server. It turns on by itself once they are. Meanwhile you can write to us through the <a href="/collaborate/funding" className="underline">funding enquiry</a>.</p>}
       {msg && <p role="status" className={`rounded border p-3 text-sm ${msg.ok ? "border-green-700 bg-green-50 text-green-900" : "border-red-700 bg-red-50 text-red-900"}`}>{msg.text}</p>}
     </form>
   );

@@ -13,3 +13,6 @@
 **Privacy requests.** Handle in Admin > Governance or by email; delete from `programme_applications`, `consent_records`, `event_registrations` and the private `submissions` bucket.
 
 **Rotating the old password.** The password shared in chat must never be used. Set a new one through the invitation flow only.
+
+## Admin recovery (no email needed)
+Open /admin/recover. Needs ADMIN_BOOTSTRAP_SECRET and ADMIN_BOOTSTRAP_EMAIL in Vercel. It sets a new password for that one email, confirms it, grants Super Administrator and runs a real sign-in test, reporting a Supabase URL/key mismatch precisely. Remove ADMIN_BOOTSTRAP_SECRET afterwards. Every use is audited and emailed to the owner.
