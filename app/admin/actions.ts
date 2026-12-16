@@ -13,7 +13,7 @@ import { checkTransition } from "@/lib/status";
 import { byKey, slugify } from "@/lib/admin/resources";
 import { sendEmail, sendTemplate } from "@/lib/email";
 import { createClient } from "@supabase/supabase-js";
-import { SUPABASE_URL, SUPABASE_ANON, SERVICE_KEY } from "@/lib/supabase/env";
+import { SUPABASE_URL, SUPABASE_ANON, SERVICE_KEY, keyInfo, urlRef } from "@/lib/supabase/env";
 
 export type Msg = { ok?: boolean; error?: string; notice?: string };
 const site = () => (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, "");
@@ -107,7 +107,8 @@ export async function recover(_p: Msg, fd: FormData): Promise<Msg> {
   const db = supabaseAdmin(); const host = (() => { try { return new URL(SUPABASE_URL).host; } catch { return "(invalid URL)"; } })();
   let uid: string | undefined; let created = false;
   const list = await db.auth.admin.listUsers({ page: 1, perPage: 1000 });
-  if (list.error) return { error: `The site could not talk to Supabase (${host}) with its service-role key: ${list.error.message}. The SUPABASE_SERVICE_ROLE_KEY and NEXT_PUBLIC_SUPABASE_URL in Vercel must come from the same project.` };
+  const ki = keyInfo(SERVICE_KEY()); const kdesc = `Your service key is a ${ki.style}${ki.role ? " (role " + ki.role + ")" : ""}, ${ki.len} characters${ki.ref ? ", issued for project \"" + ki.ref + "\"" : ""}; the site URL is project \"${urlRef()}\".`;
+  if (list.error) return { error: `${kdesc} Supabase said: ${list.error.message}. The SUPABASE_SERVICE_ROLE_KEY and NEXT_PUBLIC_SUPABASE_URL in Vercel must come from the same project.` };
   uid = list.data.users.find((u) => (u.email ?? "").toLowerCase() === email)?.id;
   if (uid) {
     const { error } = await db.auth.admin.updateUserById(uid, { password: pw, email_confirm: true, ban_duration: "none" });
@@ -143,6 +144,12 @@ export async function healthCheck(_p: Msg, fd: FormData): Promise<Msg> {
   const sr = role(SERVICE_KEY()); const an = role(SUPABASE_ANON);
   out.push(`SUPABASE_SERVICE_ROLE_KEY is a: ${sr} ${sr.startsWith("service_role") ? "(correct)" : "<<< WRONG: it must be the service_role secret key, not the anon key"}`);
   out.push(`NEXT_PUBLIC_SUPABASE_ANON_KEY is a: ${an} ${an.startsWith("anon") ? "(correct)" : "<<< WRONG: it must be the anon/publishable key"}`);
+  { const a = keyInfo(SERVICE_KEY()); const b = keyInfo(SUPABASE_ANON);
+    out.push(`Service key: ${a.style}, role ${a.role ?? "?"}, ${a.len} chars, project ref ${a.ref ?? "n/a"}`);
+    out.push(`Anon key: ${b.style}, role ${b.role ?? "?"}, ${b.len} chars, project ref ${b.ref ?? "n/a"}`);
+    out.push(`URL project ref: ${urlRef()}`);
+    if (a.ref && a.ref !== urlRef()) out.push("PROBLEM: the service key belongs to a different project than the URL.");
+    if (b.ref && b.ref !== urlRef()) out.push("PROBLEM: the anon key belongs to a different project than the URL."); }
   if (adminConfigured()) {
     const db = supabaseAdmin();
     for (const t of ["payments", "membership_plans", "subscribers", "courses", "programme_applications", "user_role_assignments"]) {
