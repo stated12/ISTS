@@ -128,6 +128,37 @@ export async function recover(_p: Msg, fd: FormData): Promise<Msg> {
   return { ok: true, notice: `Done for ${email} in project ${host}${created ? " (user was created)" : ""}. Sign-in test passed. Go to /admin/login and sign in with the password you just set. Then delete ADMIN_BOOTSTRAP_SECRET in Vercel.` };
 }
 
+// ---------- deployment health check (needs the one-time secret; reveals no secrets) ----------
+export async function healthCheck(_p: Msg, fd: FormData): Promise<Msg> {
+  const expected = process.env.ADMIN_BOOTSTRAP_SECRET;
+  if (!expected) return { error: "Health check is off. It needs ADMIN_BOOTSTRAP_SECRET in Vercel." };
+  if (!(await allow("health", 10, 60))) return { error: "Too many attempts." };
+  const given = Buffer.from(String(fd.get("secret") ?? "")); const want = Buffer.from(expected);
+  if (given.length !== want.length || !timingSafeEqual(given, want)) return { error: "Incorrect secret." };
+  const out: string[] = []; const ok = (b: boolean) => (b ? "OK" : "PROBLEM");
+  let host = "(not set)"; try { host = new URL(SUPABASE_URL).host; } catch {}
+  out.push(`Supabase project this site uses: ${host}`);
+  out.push(`Env: anon key ${ok(!!SUPABASE_ANON)}, service role ${ok(!!process.env.SUPABASE_SERVICE_ROLE_KEY)}, site URL ${process.env.NEXT_PUBLIC_SITE_URL || "NOT SET"}`);
+  if (adminConfigured()) {
+    const db = supabaseAdmin();
+    for (const t of ["payments", "membership_plans", "subscribers", "courses", "programme_applications", "user_role_assignments"]) {
+      const { count, error } = await db.from(t).select("id", { count: "exact", head: true });
+      out.push(`Table ${t}: ${error ? "PROBLEM - " + error.message : "OK (" + (count ?? 0) + " rows)"}`);
+    }
+    const { count: act } = await db.from("membership_plans").select("id", { count: "exact", head: true }).eq("active", true);
+    out.push(`Active membership plans (admin view): ${act ?? "?"}`);
+    const pub = createClient(SUPABASE_URL, SUPABASE_ANON, { auth: { persistSession: false } });
+    const pp = await pub.from("membership_plans").select("slug").eq("active", true);
+    out.push(`Plans visible to the public site: ${pp.error ? "PROBLEM - " + pp.error.message : pp.data?.length ?? 0}`);
+  }
+  const kid = process.env.RAZORPAY_KEY_ID; const ksec = process.env.RAZORPAY_KEY_SECRET;
+  out.push(`Razorpay key id: ${kid ? (kid.startsWith("rzp_live_") ? "LIVE mode" : kid.startsWith("rzp_test_") ? "TEST mode" : "unrecognised format") : "NOT SET"}; secret ${ksec ? "set" : "NOT SET"}; webhook secret ${process.env.RAZORPAY_WEBHOOK_SECRET ? "set" : "NOT SET"}`);
+  if (kid && ksec) {
+    try { const r = await fetch("https://api.razorpay.com/v1/orders?count=1", { headers: { Authorization: "Basic " + Buffer.from(`${kid}:${ksec}`).toString("base64") } }); out.push(`Razorpay key check: ${r.ok ? "OK" : "PROBLEM - HTTP " + r.status + " (key id and secret do not match, or wrong mode)"}`); } catch { out.push("Razorpay key check: PROBLEM - could not reach Razorpay"); }
+  }
+  return { ok: true, notice: out.join("\n") };
+}
+
 // ---------- generic content records ----------
 function coerce(type: string, v: FormDataEntryValue | null): unknown {
   const s = typeof v === "string" ? v.trim() : "";

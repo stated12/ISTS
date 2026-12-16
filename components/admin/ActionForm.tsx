@@ -7,7 +7,7 @@ export function ActionForm({ action, children, label = "Save", className = "spac
   return (
     <form action={run} className={className}>
       {s.error && <div role="alert" className="rounded-md border-l-4 border-danger bg-[#fdecec] p-3 text-sm">{s.error}</div>}
-      {s.notice && <div role="status" className="rounded-md border-l-4 border-[#2f7d4f] bg-[#e9f6ee] p-3 text-sm">{s.notice}</div>}
+      {s.notice && <div role="status" className="whitespace-pre-line rounded-md border-l-4 border-[#2f7d4f] bg-[#e9f6ee] p-3 text-sm">{s.notice}</div>}
       {children}
       <button disabled={pending} className="min-h-11 rounded-md bg-navy px-5 font-semibold text-ivory hover:bg-navy-2 disabled:opacity-60">{pending ? "Working…" : label}</button>
     </form>
