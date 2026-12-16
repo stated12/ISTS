@@ -318,5 +318,5 @@ export async function saveTemplate(_p: Msg, fd: FormData): Promise<Msg> {
 export async function testEmail(_p: Msg): Promise<Msg> {
   const s = await requireStaff("settings", "write");
   const st = await sendEmail(s.email, "ISTS Institute test email", "This confirms your email sender is configured."); await audit(s, "settings.test_email", "email", st);
-  return st === "sent" ? { ok: true, notice: `Test email sent to ${s.email}.` } : { error: st === "not_configured" ? "RESEND_API_KEY or EMAIL_FROM is not set." : "The email provider rejected the message. Check the API key and that the sender domain is verified." };
+  return st === "sent" ? { ok: true, notice: `Test email sent to ${s.email}.` } : { error: st === "not_configured" ? "BREVO_API_KEY or EMAIL_FROM is not set." : "The email provider rejected the message. Check the API key and that the sender domain is verified." };
 }

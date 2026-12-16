@@ -21,12 +21,25 @@ export async function sendTemplate(code: string, to: string, vars: Record<string
   return status;
 }
 
+export const emailConfigured = () => Boolean(process.env.EMAIL_FROM && (process.env.BREVO_API_KEY || process.env.RESEND_API_KEY));
+// "Name <addr@x.org>" or "addr@x.org"
+function parseFrom(f: string): { name?: string; email: string } { const m = f.match(/^\s*(.*?)\s*<([^>]+)>\s*$/); return m ? { name: m[1].replace(/^"|"$/g, "") || undefined, email: m[2].trim() } : { email: f.trim() }; }
+
+// Sends through Brevo (preferred) or Resend, whichever key is configured.
 export async function sendEmail(to: string, subject: string, text: string): Promise<EmailStatus> {
-  const key = process.env.RESEND_API_KEY; const from = process.env.EMAIL_FROM;
-  if (!key || !from) return "not_configured";
+  const from = process.env.EMAIL_FROM; const brevo = process.env.BREVO_API_KEY?.trim(); const resend = process.env.RESEND_API_KEY?.trim();
+  if (!from || (!brevo && !resend)) return "not_configured";
   try {
+    if (brevo) {
+      const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+        method: "POST", headers: { "api-key": brevo, "Content-Type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ sender: parseFrom(from), to: [{ email: to }], subject, textContent: text }),
+      });
+      if (!res.ok) console.error("brevo send failed", res.status, (await res.text()).slice(0, 200));
+      return res.ok ? "sent" : "failed";
+    }
     const res = await fetch("https://api.resend.com/emails", {
-      method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      method: "POST", headers: { Authorization: `Bearer ${resend}`, "Content-Type": "application/json" },
       body: JSON.stringify({ from, to: [to], subject, text }),
     });
     return res.ok ? "sent" : "failed";

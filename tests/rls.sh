@@ -58,6 +58,8 @@ expect "anon cannot read payments" 'permission denied' "$(as anon "" "select * f
 expect "anon cannot read subscribers" 'permission denied' "$(as anon "" "select * from subscribers")"
 expect "editor cannot read payments" '^0$' "$(as authenticated $U_ED "select count(*) from payments")"
 expect "no-role user cannot write plans" 'row-level security' "$(as authenticated $U_NONE "insert into membership_plans(slug,name,amount_paise) values ('x','x',10000)")"
+expect "anon cannot read certificates" 'permission denied' "$(as anon "" "select * from certificates")"
+expect "no-role user sees no certificates" 'permission denied|(^|[^0-9a-f-])0$' "$(as authenticated $U_NONE "select count(*) from certificates")"
 # --- every public table has RLS
 expect "all public tables have RLS" '^0$' "select count(*) from pg_tables where schemaname='public' and not rowsecurity"
 # cleanup

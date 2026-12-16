@@ -31,3 +31,9 @@ Verified: type-check against stub types; 16 unit tests; 37 database security che
 NOT verified: `next build`; any live Razorpay call (needs your keys); live email; browser rendering.
 
 Not built (honest): QR codes and certificates, video or learner-progress course platform, languages beyond one Hindi page, analytics, annual-report generator, podcast hub, donor CRM beyond the funding form. Hindi text is machine-drafted and needs a native reviewer. Tax receipts (80G) are NOT issued.
+
+## v13 status: courses and certificates
+Built: 50 introductory courses (20 students, 15 investors, 15 general), each with 3 lessons and a 4-question quiz; server-side grading; certificate issue, print page and public verification; admin list of certificates.
+Verified: unit tests for grading, certificate codes and catalogue integrity; type-check; database security checks including the certificates table.
+NOT verified: live issue of a certificate (needs your database and email), print layout on a phone, `next build`.
+Honest limits: lesson text and questions were AI-drafted and have NOT been reviewed by subject experts. Four questions with a 75% pass mark is a light assessment (a guesser passes about 5% of the time), so certificates record completion only and say so. Certificates carry no handwritten or digital signature image, only printed names. Get written consent from each named signatory.

@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { requireStaff } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { audit } from "@/lib/audit";
-import { sendEmail } from "@/lib/email";
+import { sendEmail, emailConfigured } from "@/lib/email";
 import type { Msg } from "./actions";
 
 const site = () => (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, "");
@@ -49,7 +49,7 @@ export async function sendCampaign(_p: Msg, fd: FormData): Promise<Msg> {
   const s = await requireStaff("news", "write"); const subject = String(fd.get("subject") ?? "").trim().slice(0, 200); const body = String(fd.get("body") ?? "").trim().slice(0, 20000);
   if (!subject || !body) return { error: "Subject and body are required." };
   if (fd.get("confirm") !== "on") return { error: "Tick the box to confirm you want to send to all active subscribers." };
-  if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) return { error: "Email is not configured (RESEND_API_KEY and EMAIL_FROM). Nothing was sent." };
+  if (!emailConfigured()) return { error: "Email is not configured (BREVO_API_KEY and EMAIL_FROM). Nothing was sent." };
   const db = supabaseAdmin(); const { data: subs } = await db.from("subscribers").select("email,token").eq("status", "active");
   let sent = 0; let failed = 0;
   for (const u of subs ?? []) {

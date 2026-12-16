@@ -21,7 +21,7 @@
    - `NEXT_PUBLIC_SITE_URL` (https://your-domain)
    - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
    - `SUPABASE_SERVICE_ROLE_KEY` (server only)
-   - `RESEND_API_KEY`, `EMAIL_FROM` (for example `ISTS Institute <no-reply@yourdomain>`)
+   - `BREVO_API_KEY` (or `RESEND_API_KEY`), `EMAIL_FROM` (for example `ISTS Institute <no-reply@yourdomain>`)
    - `ADMIN_BOOTSTRAP_EMAIL` = avdhesh20@gmail.com
    - `ADMIN_BOOTSTRAP_SECRET` = a long random string you invent now (one-time)
 4. Deploy. Never put the old chat password anywhere. It was shared in chat, so treat it as exposed and do not reuse it.
@@ -67,3 +67,9 @@ Indian legal review of the Privacy Notice and Terms (DPDP Act 2023 and Rules 202
 4. Redeploy. Make a Rs 100 test payment in Test mode and confirm it shows in Admin > Payments as paid with a receipt number.
 5. Create membership plans in Admin > Membership plans (price in paise; Rs 500 = 50000). No plans are pre-created and none have invented prices.
 6. Switch Razorpay to Live keys only after legal entity, bank account and KYC are complete.
+
+## v13 additions: 50 courses, quizzes, certificates
+1. Run SQL part 24 (`0007_certificates`) after parts 21 to 23.
+2. Courses live in code (`lib/content/courses.ts`, 50 courses with lessons and 4-question quizzes). Answers are in `lib/content/course-answers.ts` and never reach the browser.
+3. Certificates are issued automatically when a learner scores 75% or more and gives name, email and consent. Public verification: `/verify/CODE`. Certificate page: `/certificate/CODE` (print or save as PDF).
+4. Signatories printed: Avdhesh Kumbhar (Founder) and Lt Gen Shokin Chauhan (Advisory Council). Set `CERT_SECOND_SIGNATORY=off` in Vercel to print only the first until written consent is on file for the second.

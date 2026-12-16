@@ -762,3 +762,59 @@ call public._public_read('membership_plans', $c$active$c$);
 call public._public_read('courses', $c$status = 'published'$c$);
 call public._public_read('course_modules', $c$exists (select 1 from public.courses c where c.id = course_id and c.status = 'published')$c$);
 revoke all on public.payments, public.subscribers, public.newsletter_campaigns from anon;
+-- Starter membership packages. Prices are in paise (Rs 500 = 50000). Edit freely in Admin > Membership plans.
+-- Re-running never overwrites plans you have edited (on conflict do nothing).
+insert into public.membership_plans (slug, name, description, amount_paise, billing, active, sort_order) values
+ ('student-early-career', 'Student & Early-Career Member', 'For students and researchers in their first years. Supports independent research. Member newsletter and invitations to Institute events when they are held.', 50000, 'annual', true, 10),
+ ('individual', 'Individual Member', 'For professionals and enthusiasts who want to back independent strategic-technology research. Member newsletter and invitations to Institute events when they are held.', 150000, 'annual', true, 20),
+ ('professional-supporter', 'Professional Supporter', 'For practitioners and senior professionals. Everything in Individual, and your name may be listed as a supporter if you consent.', 500000, 'annual', true, 30),
+ ('institutional-partner', 'Institutional Supporter', 'For companies, universities and organisations. Supporters are disclosed publicly and never influence research conclusions. For larger partnerships, use the funding enquiry.', 2500000, 'annual', true, 40)
+on conflict (slug) do nothing;
+-- Newer Supabase projects do not grant table privileges to the API roles automatically.
+-- Without these grants every query fails with "permission denied for table ..." (error 42501).
+-- Row Level Security still decides which rows each role can see. Safe to re-run.
+grant usage on schema public to anon, authenticated, service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+grant execute on all functions in schema public to service_role;
+alter default privileges in schema public grant all on tables to service_role;
+alter default privileges in schema public grant all on sequences to service_role;
+alter default privileges in schema public grant execute on functions to service_role;
+grant select on all tables in schema public to anon;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+
+-- Re-apply the lock-downs from the security setup (grants above must not widen them).
+revoke select on public.profiles from anon;
+grant select (id, display_name, designation, biography, affiliation, expertise, body_slug, category, photo_path, approved, visibility, consent) on public.profiles to anon;
+revoke all on public.programme_applications, public.application_documents, public.application_reviews, public.application_status_history,
+  public.event_registrations, public.event_attendance, public.consent_records, public.privacy_requests, public.email_log, public.audit_logs,
+  public.system_settings, public.email_templates, public.organisations, public.partnership_contacts, public.agreements, public.meeting_records,
+  public.user_role_assignments, public.roles, public.rate_limits, public.admin_notifications, public.conflict_declarations, public.ethics_reviews,
+  public.risk_register, public.incident_register, public.retention_jobs, public.fellowship_reviews, public.publication_reviews, public.technology_reviews
+  from anon;
+revoke all on public.audit_logs from authenticated;
+grant select on public.audit_logs to authenticated;
+revoke all on public.rate_limits from authenticated;
+revoke all on public.fellowship_applications, public.partnership_enquiries from anon;
+revoke all on public.payments, public.subscribers, public.newsletter_campaigns from anon;
+-- audit log stays append-only for everyone, including the service role
+revoke update, delete, truncate on public.audit_logs from service_role, authenticated, anon;
+-- Course completion certificates. Public verification goes through the server (service role) by unguessable code; no public table access.
+create table if not exists public.certificates (
+  id uuid primary key default gen_random_uuid(),
+  code text unique not null,
+  learner_name text not null,
+  learner_email text not null,
+  course_slug text not null,
+  course_title text not null,
+  score int not null, total int not null,
+  consent_notice_version text not null,
+  issued_at timestamptz not null default now(),
+  revoked boolean not null default false
+);
+create index if not exists certificates_email_idx on public.certificates(learner_email);
+alter table public.certificates enable row level security;
+call public._staff_policy('certificates', array['super_admin','managing_editor','programme_manager','auditor'], array['super_admin']);
+revoke all on public.certificates from anon;
+grant all on public.certificates to service_role;
