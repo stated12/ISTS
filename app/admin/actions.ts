@@ -139,6 +139,10 @@ export async function healthCheck(_p: Msg, fd: FormData): Promise<Msg> {
   let host = "(not set)"; try { host = new URL(SUPABASE_URL).host; } catch {}
   out.push(`Supabase project this site uses: ${host}`);
   out.push(`Env: anon key ${ok(!!SUPABASE_ANON)}, service role ${ok(!!process.env.SUPABASE_SERVICE_ROLE_KEY)}, site URL ${process.env.NEXT_PUBLIC_SITE_URL || "NOT SET"}`);
+  const role = (k?: string) => { if (!k) return "not set"; if (k.startsWith("sb_secret_")) return "service_role (new-style secret key)"; if (k.startsWith("sb_publishable_")) return "anon (new-style publishable key)"; try { return JSON.parse(Buffer.from(k.split(".")[1], "base64url").toString()).role ?? "unknown"; } catch { return "unreadable"; } };
+  const sr = role(process.env.SUPABASE_SERVICE_ROLE_KEY); const an = role(SUPABASE_ANON);
+  out.push(`SUPABASE_SERVICE_ROLE_KEY is a: ${sr} ${sr.startsWith("service_role") ? "(correct)" : "<<< WRONG: it must be the service_role secret key, not the anon key"}`);
+  out.push(`NEXT_PUBLIC_SUPABASE_ANON_KEY is a: ${an} ${an.startsWith("anon") ? "(correct)" : "<<< WRONG: it must be the anon/publishable key"}`);
   if (adminConfigured()) {
     const db = supabaseAdmin();
     for (const t of ["payments", "membership_plans", "subscribers", "courses", "programme_applications", "user_role_assignments"]) {
