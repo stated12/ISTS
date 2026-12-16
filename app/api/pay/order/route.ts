@@ -42,7 +42,7 @@ export async function POST(req: Request) {
   if (error) {
     console.error("payments insert failed", error.code, error.message);
     const missing = /relation|does not exist|schema cache|could not find/i.test(error.message);
-    return NextResponse.json({ error: missing ? "Payment records are not set up yet: the database step (SQL part 21) has not been run. You have not been charged." : `Could not record the payment (code ${error.code ?? "?"}). You have not been charged.` }, { status: 500 });
+    return NextResponse.json({ error: missing ? "Payment records are not set up yet: the database step (SQL part 21) has not been run. You have not been charged." : `Could not record the payment (${error.code ?? "no code"}: ${String(error.message).slice(0, 140)}). You have not been charged.` }, { status: 500 });
   }
   return NextResponse.json({ orderId: order.id, keyId, amount: paise, reference, name, email });
 }
