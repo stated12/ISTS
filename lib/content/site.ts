@@ -35,6 +35,9 @@ export const NAV: NavItem[] = [
     { label: "Overview", href: "/about" }, { label: "Mission & Vision", href: "/about/mission-vision" },
     { label: "Governance", href: "/about/governance" }, { label: "Ethics & Independence", href: "/about/ethics-independence" },
     { label: "Annual Reports", href: "/about/annual-reports" }, { label: "Contact", href: "/contact" } ] },
+  { label: "Investors", href: "/investors", children: [
+    { label: "Investor overview", href: "/investors" }, { label: "Technology watchlist", href: "/investors/watchlist" }, { label: "Technology submissions", href: "/investors/submissions" },
+    { label: "Diligence framework", href: "/investors/diligence" }, { label: "Investor courses", href: "/training#investors" }, { label: "Request a briefing", href: "/collaborate/investor-briefing" } ] },
   { label: "Research", href: "/research", children: [
     { label: "Research Divisions", href: "/research" }, { label: "Research Agenda", href: "/research/agenda" },
     { label: "Projects", href: "/research/projects" }, { label: "Research Methods", href: "/research/methods" } ] },

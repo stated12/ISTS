@@ -5,6 +5,7 @@ import { getDivisions, getPublications, getTechs, getProgramme } from "@/lib/dat
 import { TOPICS } from "@/lib/content/topics";
 import { DivisionIcon } from "@/components/Icons";
 import { TEAM } from "@/lib/content/team";
+import { WATCHLIST, INVESTOR_OFFERS } from "@/lib/content/investors";
 
 export const revalidate = 300;
 export const metadata = { title: { absolute: "ISTS Institute: Strategic Foresight • Security Innovation • Responsible Technology" }, description: "Independent research and collaboration at the intersection of future defence technologies, internal security, emerging technology and national resilience." };
@@ -23,6 +24,7 @@ export default async function Home() {
             <p className="mt-6 max-w-2xl text-lg text-ivory/90 sm:text-xl">Independent research and collaboration at the intersection of future defence technologies, internal security, emerging technology and national resilience.</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Button href="/research" variant="gold">Explore Research</Button>
+              <Button href="/investors" variant="outline-light">For Investors</Button>
               <Button href="/observatory" variant="outline-light">Technology Observatory</Button>
               <Button href="/collaborate" variant="outline-light">Collaborate with us</Button>
             </div>
@@ -47,6 +49,13 @@ export default async function Home() {
           <div className="space-y-4 text-lg text-slate">{HOME_INTRO.map((p) => <p key={p}>{p}</p>)}</div>
           <div className="grid gap-4 sm:grid-cols-2">{HOME_PANELS.map((p) => <Card key={p.title} href={p.href}><h2 className="text-lg">{p.title}</h2><p className="mt-2 text-sm text-slate">{p.body}</p></Card>)}</div>
         </div>
+      </Section>
+      <Section tone="white">
+        <div className="flex items-end justify-between gap-4"><h2 className="text-3xl">For investors</h2><Link href="/investors">Investor hub</Link></div>
+        <p className="mt-2 max-w-3xl text-slate">Independent, evidence-based intelligence on frontier defence, security and dual-use technology: where it stands, what could go wrong, and what to ask before you invest. Not investment advice.</p>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{INVESTOR_OFFERS.slice(0, 3).map((o) => <Card key={o.title} href={o.href}><h3 className="text-lg">{o.title}</h3><p className="mt-2 text-sm text-slate">{o.body}</p></Card>)}</div>
+        <div className="mt-6 flex flex-wrap gap-2">{WATCHLIST.map((w) => <Link key={w.slug} href={`/investors/watchlist/${w.slug}`} className="rounded-full border border-line bg-ivory px-4 py-2 text-sm no-underline hover:border-navy-2">{w.title}</Link>)}</div>
+        <div className="mt-6"><Button href="/collaborate/investor-briefing">Request an investor briefing</Button></div>
       </Section>
       <Section>
         <h2 className="text-3xl">Seven research divisions</h2>

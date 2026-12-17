@@ -101,3 +101,9 @@ export async function getCourse(slug: string): Promise<CourseView | null> {
   const m = await rows<any>((db) => db.from("course_modules").select("title,body,position").eq("course_id", r[0].id).order("position"));
   return toCourse(r[0], m ?? []);
 }
+
+export type ListingView = { slug: string; title: string; organisation: string | null; sector: string; stage: string | null; summary: string; seeking: string | null };
+export async function getListings(): Promise<ListingView[]> {
+  const r = await rows<any>((db) => db.from("tech_listings").select("slug,title,organisation,sector,stage,summary,seeking").eq("status", "published").eq("consent_confirmed", true).order("created_at", { ascending: false }));
+  return r ?? [];
+}

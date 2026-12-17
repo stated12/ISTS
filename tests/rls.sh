@@ -60,6 +60,12 @@ expect "editor cannot read payments" '^0$' "$(as authenticated $U_ED "select cou
 expect "no-role user cannot write plans" 'row-level security' "$(as authenticated $U_NONE "insert into membership_plans(slug,name,amount_paise) values ('x','x',10000)")"
 expect "anon cannot read certificates" 'permission denied' "$(as anon "" "select * from certificates")"
 expect "no-role user sees no certificates" 'permission denied|(^|[^0-9a-f-])0$' "$(as authenticated $U_NONE "select count(*) from certificates")"
+# --- tech listings
+Q "insert into tech_listings(slug,title,sector,summary,status,consent_confirmed) values ('tl-pub','t','s','s','published',true),('tl-draft','t','s','s','draft',false)" >/dev/null
+expect "anon sees only published consented listings" '^1$' "$(as anon "" "select count(*) from tech_listings where slug like 'tl-%'")"
+expect "published without consent rejected" 'check constraint' "insert into tech_listings(slug,title,sector,summary,status,consent_confirmed) values ('tl-bad','t','s','s','published',false)"
+expect "no-role user cannot write listings" 'row-level security|permission denied' "$(as authenticated $U_NONE "insert into tech_listings(slug,title,sector,summary) values ('tl-x','t','s','s')")"
+Q "delete from tech_listings where slug like 'tl-%'" >/dev/null
 # --- every public table has RLS
 expect "all public tables have RLS" '^0$' "select count(*) from pg_tables where schemaname='public' and not rowsecurity"
 # cleanup

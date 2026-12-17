@@ -37,3 +37,9 @@ Built: 50 introductory courses (20 students, 15 investors, 15 general), each wit
 Verified: unit tests for grading, certificate codes and catalogue integrity; type-check; database security checks including the certificates table.
 NOT verified: live issue of a certificate (needs your database and email), print layout on a phone, `next build`.
 Honest limits: lesson text and questions were AI-drafted and have NOT been reviewed by subject experts. Four questions with a 75% pass mark is a light assessment (a guesser passes about 5% of the time), so certificates record completion only and say so. Certificates carry no handwritten or digital signature image, only printed names. Get written consent from each named signatory.
+
+## Investors area (v14)
+- /investors, /investors/watchlist(+[slug]), /investors/diligence, /investors/submissions; nav, homepage, footer, sitemap.
+- Watchlist = 13 technology themes at market/policy/governance level only. AI-drafted, needs expert review. No design or performance detail.
+- Submissions listing is database-driven (table tech_listings, SQL part 25). Empty until staff publish a reviewed entry with written consent. No fabricated entries.
+- Admin: Technology listings. Publishing requires the consent box (also enforced by a DB constraint).
