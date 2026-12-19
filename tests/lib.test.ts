@@ -51,7 +51,7 @@ test("rbac: least privilege", () => {
   assert.equal(can(["super_admin"], "users", "write"), true);
   assert.equal(canAny(["auditor"], "audit"), true);
   assert.equal(mfaRequired(["super_admin"]), false); // owner chose no MFA
-  assert.equal(ROLES.length, 8);
+  assert.equal(ROLES.length, 9);
 });
 test("references are unique-looking and well formed", () => {
   const a = newReference(); const b = newReference();

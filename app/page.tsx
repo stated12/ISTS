@@ -5,6 +5,7 @@ import { getDivisions, getPublications, getTechs, getProgramme } from "@/lib/dat
 import { TOPICS } from "@/lib/content/topics";
 import { DivisionIcon } from "@/components/Icons";
 import { TEAM } from "@/lib/content/team";
+import { getArticleList } from "@/lib/data";
 import { WATCHLIST, INVESTOR_OFFERS } from "@/lib/content/investors";
 
 export const revalidate = 300;
@@ -13,6 +14,7 @@ export const metadata = { title: { absolute: "ISTS Institute: Strategic Foresigh
 export default async function Home() {
   const [divs, pubs, techs, prog] = await Promise.all([getDivisions(), getPublications(), getTechs(), getProgramme("dual-use-technology-translation-initiative")]);
   const flagship = await getProgramme("india-future-security-review");
+  const latest = (await getArticleList(3));
   return (
     <>
       <section className="relative overflow-hidden bg-gradient-to-br from-navy via-[#12284a] to-navy-2 text-ivory">
@@ -50,6 +52,8 @@ export default async function Home() {
           <div className="grid gap-4 sm:grid-cols-2">{HOME_PANELS.map((p) => <Card key={p.title} href={p.href}><h2 className="text-lg">{p.title}</h2><p className="mt-2 text-sm text-slate">{p.body}</p></Card>)}</div>
         </div>
       </Section>
+      {latest.length > 0 && <Section tone="white"><div className="flex items-end justify-between gap-4"><h2 className="text-3xl">Latest articles</h2><Link href="/articles">All articles</Link></div>
+        <div className="mt-6 grid gap-4 sm:grid-cols-3">{latest.map((a) => <Card key={a.slug} href={`/articles/${a.slug}`}>{a.cover_url && <img src={a.cover_url} alt={a.cover_alt ?? ""} loading="lazy" className="mb-3 h-36 w-full rounded object-cover" />}<h3 className="text-lg">{a.title}</h3><p className="mt-2 text-sm text-slate">{a.excerpt}</p><p className="mt-2 text-xs text-slate">{a.author_name}</p></Card>)}</div></Section>}
       <Section tone="white">
         <div className="flex items-end justify-between gap-4"><h2 className="text-3xl">For investors</h2><Link href="/investors">Investor hub</Link></div>
         <p className="mt-2 max-w-3xl text-slate">Independent, evidence-based intelligence on frontier defence, security and dual-use technology: where it stands, what could go wrong, and what to ask before you invest. Not investment advice.</p>

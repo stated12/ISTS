@@ -107,3 +107,17 @@ export async function getListings(): Promise<ListingView[]> {
   const r = await rows<any>((db) => db.from("tech_listings").select("slug,title,organisation,sector,stage,summary,seeking").eq("status", "published").eq("consent_confirmed", true).order("created_at", { ascending: false }));
   return r ?? [];
 }
+
+export type ArticleCard = { slug: string; title: string; subtitle: string | null; excerpt: string | null; cover_url: string | null; cover_alt: string | null; author_name: string; author_slug: string | null; author_photo_url: string | null; tags: string[]; published_at: string | null; body?: string };
+const ACOLS = "slug,title,subtitle,excerpt,cover_url,cover_alt,author_name,author_slug,author_photo_url,tags,published_at";
+export async function getArticleList(limit = 60): Promise<ArticleCard[]> {
+  return (await rows<ArticleCard>((db) => db.from("articles").select(ACOLS).eq("status", "published").order("published_at", { ascending: false }).limit(limit))) ?? [];
+}
+export async function getArticleBySlug(slug: string): Promise<(ArticleCard & { body: string; author_bio: string | null; author_links: Record<string, string>; source_url: string | null; source_name: string | null }) | null> {
+  const r = await rows<any>((db) => db.from("articles").select(`${ACOLS},body,author_bio,author_links,source_url,source_name`).eq("slug", slug).eq("status", "published").limit(1));
+  return r?.[0] ?? null;
+}
+export async function getAuthorArticles(authorSlug: string): Promise<{ articles: ArticleCard[]; name: string; bio: string | null; photo: string | null; links: Record<string, string> } | null> {
+  const r = await rows<any>((db) => db.from("articles").select(`${ACOLS},author_bio,author_links`).eq("status", "published").eq("author_slug", authorSlug).order("published_at", { ascending: false }));
+  if (!r?.length) return null; const f = r[0]; return { articles: r, name: f.author_name, bio: f.author_bio, photo: f.author_photo_url, links: f.author_links ?? {} };
+}

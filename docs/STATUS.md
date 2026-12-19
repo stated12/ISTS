@@ -43,3 +43,12 @@ Honest limits: lesson text and questions were AI-drafted and have NOT been revie
 - Watchlist = 13 technology themes at market/policy/governance level only. AI-drafted, needs expert review. No design or performance detail.
 - Submissions listing is database-driven (table tech_listings, SQL part 25). Empty until staff publish a reviewed entry with written consent. No fabricated entries.
 - Admin: Technology listings. Publishing requires the consent box (also enforced by a DB constraint).
+
+## Articles (v15)
+- Public: /articles (tags), /articles/[slug] (cover, author box, share bar, JSON-LD, OG/Twitter cards), /articles/author/[slug], /articles/write-for-us, form /collaborate/article-pitch.
+- Admin: /admin/articles (list, invite writer), editor with toolbar, links, picture upload (auto-resized), picture library, preview; /admin/articles/profile (photo, bio, social links); /admin/articles/analytics.
+- Roles: Contributor can draft, edit own drafts and submit; cannot publish. Super Administrator and Managing Editor publish instantly, request changes, decline, unpublish, delete.
+- Content is Markdown, rendered by a strict escaping renderer (no raw HTML, only https images, safe links).
+- Analytics: anonymous daily counters (views, visits, referrer host). No IP or cookies stored. Approximate.
+- SQL: part 26 (0009_articles.sql). Adds the Contributor role, tables, image bucket `article-images`.
+- v16: "Add an article published elsewhere" (admin/articles). Reads Open Graph data from an approved site, copies the cover into our storage, creates a draft with the author's photo/profile and a link to the original. Allowed sites: substack.com, medium.com, linkedin.com and others (extend with EXTERNAL_ARTICLE_HOSTS). SQL part 27. The fetch step has not been tested against a live site.

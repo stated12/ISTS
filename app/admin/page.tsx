@@ -1,11 +1,14 @@
 import Link from "next/link";
-import { requireStaff } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { requireStaff, getStaff } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { can } from "@/lib/rbac";
 import { STATUSES } from "@/lib/status";
 export const dynamic = "force-dynamic";
 
 export default async function Dashboard({ searchParams }: { searchParams: Promise<{ denied?: string }> }) {
+  const who = await getStaff(); if (!who) redirect("/admin/login");
+  if (!can(who.roles, "dashboard", "read")) redirect(can(who.roles, "articles", "read") ? "/admin/articles" : can(who.roles, "applications", "read") ? "/admin/applications" : "/admin/login");
   const s = await requireStaff("dashboard"); const { denied } = await searchParams;
   const db = supabaseAdmin();
   const [apps, pubs, ev, notes, logs] = await Promise.all([

@@ -64,3 +64,14 @@ export function Empty({ title, body, action }: { title: string; body: string; ac
   );
 }
 export const fmtDate = (d: string | null | undefined) => (d ? new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }) : "");
+
+export function AuthorBox({ name, bio, photo, slug, links }: { name: string; bio?: string | null; photo?: string | null; slug?: string | null; links?: Record<string, string> }) {
+  const L: Record<string, string> = { linkedin: "LinkedIn", x: "X", instagram: "Instagram", facebook: "Facebook", website: "Website", substack: "Substack" };
+  return (
+    <div className="flex gap-4 rounded-lg border border-line bg-ivory p-4 text-sm">
+      {photo ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={photo} alt={name} width={72} height={72} className="h-[72px] w-[72px] flex-none rounded-full object-cover" /> : <div className="h-[72px] w-[72px] flex-none rounded-full bg-line" aria-hidden="true" />}
+      <div><p className="font-semibold">{slug ? <a href={`/articles/author/${slug}`}>{name}</a> : name}</p>{bio && <p className="mt-1 text-slate">{bio}</p>}
+        {links && Object.keys(links).length > 0 && <p className="mt-2 flex flex-wrap gap-x-3">{Object.entries(links).map(([k, u]) => <a key={k} href={u} target="_blank" rel="noopener noreferrer nofollow me">{L[k] ?? k}</a>)}</p>}</div>
+    </div>
+  );
+}

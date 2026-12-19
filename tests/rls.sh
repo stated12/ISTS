@@ -66,6 +66,19 @@ expect "anon sees only published consented listings" '^1$' "$(as anon "" "select
 expect "published without consent rejected" 'check constraint' "insert into tech_listings(slug,title,sector,summary,status,consent_confirmed) values ('tl-bad','t','s','s','published',false)"
 expect "no-role user cannot write listings" 'row-level security|permission denied' "$(as authenticated $U_NONE "insert into tech_listings(slug,title,sector,summary) values ('tl-x','t','s','s')")"
 Q "delete from tech_listings where slug like 'tl-%'" >/dev/null
+# --- articles
+Q "insert into articles(slug,title,author_name,body,status) values ('ar-pub','t','a','b','published'),('ar-draft','t','a','b','draft'),('ar-sub','t','a','b','submitted')" >/dev/null
+expect "anon sees only published articles" '^1$' "$(as anon "" "select count(*) from articles where slug like 'ar-%'")"
+expect "no-role user cannot write articles" 'row-level security|permission denied' "$(as authenticated $U_NONE "insert into articles(slug,title,author_name) values ('ar-x','t','a')")"
+expect "reviewer cannot read draft articles" '^1$' "$(as authenticated $U_REV "select count(*) from articles where slug like 'ar-%'")"
+expect "editor sees all articles" '^3$' "$(as authenticated $U_ED "select count(*) from articles where slug like 'ar-%'")"
+expect "anon cannot call bump_article_view" 'permission denied' "$(as anon "" "select public.bump_article_view('ar-pub', true, 'x')")"
+expect "anon cannot read author profiles" 'permission denied|^0$' "$(as anon "" "select count(*) from author_profiles")"
+expect "anon cannot read view counts" 'permission denied|^0$' "$(as anon "" "select count(*) from article_views_daily")"
+Q "select public.bump_article_view('ar-pub', true, 'example.com'); select public.bump_article_view('ar-draft', true, 'x')" >/dev/null
+expect "view counter counts published only" '^1\|1$' "select sum(views)||'|'||(select count(*) from article_referrers) from article_views_daily"
+expect "contributor role exists" '^1$' "select count(*) from roles where code='contributor'"
+Q "delete from articles where slug like 'ar-%'" >/dev/null
 # --- every public table has RLS
 expect "all public tables have RLS" '^0$' "select count(*) from pg_tables where schemaname='public' and not rowsecurity"
 # cleanup

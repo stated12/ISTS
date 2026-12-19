@@ -12,7 +12,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const s = await getStaff();
   if (!s) return <div className="bg-ivory">{children}</div>;
   const all: { label: string; href: string; r: Resource }[] = [
-    { label: "Dashboard", href: "/admin", r: "dashboard" }, { label: "Applications", href: "/admin/applications", r: "applications" },
+    { label: "Dashboard", href: "/admin", r: "dashboard" }, { label: "Applications", href: "/admin/applications", r: "applications" }, { label: "Articles", href: "/admin/articles", r: "articles" },
     ...RESOURCES.map((x) => ({ label: x.label, href: `/admin/content/${x.key}`, r: x.resource })),
     { label: "Payments", href: "/admin/payments", r: "finance" }, { label: "Certificates", href: "/admin/certificates", r: "programmes" }, { label: "Newsletter", href: "/admin/subscribers", r: "news" },
     { label: "Users & access", href: "/admin/users", r: "users" }, { label: "Audit log", href: "/admin/audit", r: "audit" }, { label: "Settings", href: "/admin/settings", r: "settings" },

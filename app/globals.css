@@ -30,3 +30,9 @@
 .hero-glow { background: radial-gradient(60% 60% at 50% 45%, rgba(184,145,58,.28), rgba(15,31,58,0) 70%); }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 @media print { header, footer, nav { display: none; } body { background: #fff; } }
+.article-body h2, .article-body h3 { font-weight: 700; }
+.article-body img { max-width: 100%; height: auto; border-radius: .5rem; margin: 1rem 0; }
+.article-body blockquote { border-left: 4px solid #b8913a; padding-left: 1rem; margin: 1rem 0; font-style: italic; color: #4a5568; max-width: 68ch; }
+.article-body ol { list-style: decimal; padding-left: 1.25rem; margin: 0 0 1rem; }
+.article-body a { text-decoration: underline; }
+.article-body pre { overflow-x: auto; background: #f4f1ea; padding: .75rem; border-radius: .5rem; margin: 0 0 1rem; }
