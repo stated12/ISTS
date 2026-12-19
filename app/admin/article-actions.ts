@@ -10,6 +10,7 @@ import { can, ROLES } from "@/lib/rbac";
 import { sendEmail } from "@/lib/email";
 import { autoExcerpt, safeImage } from "@/lib/markdown";
 import { checkSource, parseMeta } from "@/lib/external";
+import { mainHtml, jsonLdBody, htmlToMarkdown, looksPaywalled } from "@/lib/htmlmd";
 import { TEAM } from "@/lib/content/team";
 import { cleanSocial, SOCIALS, type Social, applyIntent, articleSlug, parseTags, canDeleteArticle, canEditArticle, sniffImage, IMAGE_TYPES, type Intent, type ArticleStatus } from "@/lib/article-rules";
 
@@ -131,13 +132,38 @@ export async function saveAuthorProfile(_p: AMsg, fd: FormData): Promise<AMsg> {
   return { ok: true, notice: "Profile saved. It now appears on all your articles." };
 }
 
+
+async function copyImage(db: ReturnType<typeof supabaseAdmin>, url: string): Promise<string | null> {
+  try { const r = await fetch(url, { signal: AbortSignal.timeout(9000) }); const buf = new Uint8Array(await r.arrayBuffer()); if (buf.length > 5 * 1024 * 1024) return null; const mime = sniffImage(buf); if (!mime) return null;
+    const path = `imports/${Date.now()}-${randomBytes(4).toString("hex")}.${IMAGE_TYPES[mime]}`; const up = await db.storage.from("article-images").upload(path, buf, { contentType: mime, cacheControl: "31536000" }); return up.error ? null : db.storage.from("article-images").getPublicUrl(path).data.publicUrl; } catch { return null; }
+}
+/** Downloads the page, converts the article to Markdown and copies its pictures into our storage. */
+async function readSource(url: string) {
+  const r = await fetch(url, { redirect: "follow", headers: { "user-agent": "Mozilla/5.0 (compatible; ISTSInstituteBot/1.0; +https://www.iststhinktank.org)", accept: "text/html" }, signal: AbortSignal.timeout(12000) });
+  if (!r.ok) throw new Error(`The site answered ${r.status}.`);
+  if (!checkSource(r.url).ok) throw new Error("The link redirected to a site that is not enabled.");
+  const html = (await r.text()).slice(0, 2_500_000); const meta = parseMeta(html); const db = supabaseAdmin();
+  const inner = mainHtml(html); let md = inner ? htmlToMarkdown(inner, r.url) : ""; const ld = jsonLdBody(html); if (ld && ld.length > md.length * 1.2) md = ld;
+  const imgs = [...md.matchAll(/!\[([^\]]*)\]\((https:[^)\s]+)\)/g)]; let n = 0;
+  for (const m of imgs) { if (n++ >= 12) { md = md.replace(m[0], ""); continue; } const local = await copyImage(db, m[2]); md = local ? md.replace(m[0], `![${m[1] || meta.title || ""}](${local})`) : md.replace(m[0], ""); }
+  md = md.replace(/\n{3,}/g, "\n\n").trim().slice(0, 80000);
+  return { meta, md, partial: !md || md.length < 600 || looksPaywalled(html, md) };
+}
+export async function refetchBody(fd: FormData) {
+  const s = await requireStaff("articles", "approve"); const id = String(fd.get("id") ?? ""); const db = supabaseAdmin();
+  const { data: a } = await db.from("articles").select("id,source_url,cover_url").eq("id", id).maybeSingle(); if (!a?.source_url) redirect("/admin/articles");
+  const c = checkSource(a.source_url); if (!c.ok) redirect(`/admin/articles/${id}?fetch=bad`);
+  try { const r = await readSource(c.url); await db.from("articles").update({ body: r.md, ...(r.meta.description ? { excerpt: r.meta.description.slice(0, 400) } : {}) }).eq("id", id); await audit(s, "article.refetch_body", "articles", id, { chars: r.md.length }); redirect(`/admin/articles/${id}?fetch=${r.partial ? "partial" : "ok"}`); }
+  catch (e) { if (e instanceof Error && /NEXT_REDIRECT/.test(e.message)) throw e; if ((e as any)?.digest?.startsWith?.("NEXT_REDIRECT")) throw e; redirect(`/admin/articles/${id}?fetch=fail`); }
+}
+
 // ---------- add an article that lives on another site (e.g. Substack) ----------
 export async function importExternal(_p: AMsg, fd: FormData): Promise<AMsg> {
   const s = await requireStaff("articles", "approve");
   if (!(await allow(`article-import-${s.id}`, 15, 30))) return { error: "Too many imports. Try later." };
   const c = checkSource(String(fd.get("url") ?? "")); if (!c.ok) return { error: c.error };
-  let html = ""; try { const r = await fetch(c.url, { redirect: "follow", headers: { "user-agent": "Mozilla/5.0 (compatible; ISTSInstituteBot/1.0; +https://www.iststhinktank.org)", accept: "text/html" }, signal: AbortSignal.timeout(9000) }); if (!r.ok) return { error: `The site answered ${r.status}. Fill the article in by hand instead.` }; const fin = new URL(r.url); if (!checkSource(r.url).ok && !/substack\.com$/.test(fin.hostname)) return { error: "The link redirected to a site that is not enabled." }; html = (await r.text()).slice(0, 600000); } catch { return { error: "Could not read that page. Fill the article in by hand instead." }; }
-  const m = parseMeta(html); if (!m.title) return { error: "Could not find a title on that page." };
+  let src: Awaited<ReturnType<typeof readSource>>; try { src = await readSource(c.url); } catch (e) { return { error: `${e instanceof Error ? e.message : "Could not read that page."} Fill the article in by hand instead.` }; }
+  const m = src.meta; if (!m.title) return { error: "Could not find a title on that page." };
   const db = supabaseAdmin(); const who = String(fd.get("author") ?? "me");
   let author_id: string | null = null; let name = "", bio: string | null = null, photo: string | null = null, aslug: string | null = null; const links: Record<string, string> = {};
   if (who === "me") { author_id = s.id; const { data: p } = await db.from("author_profiles").select("*").eq("user_id", s.id).maybeSingle(); name = p?.display_name ?? s.email.split("@")[0]; bio = p?.bio ?? null; photo = p?.photo_url ?? null; aslug = p?.slug ?? null; for (const k of SOCIALS) if (p?.[k]) links[k] = p[k]; }
@@ -150,10 +176,10 @@ export async function importExternal(_p: AMsg, fd: FormData): Promise<AMsg> {
   if (m.image && /^https:\/\//i.test(m.image)) { try { const ir = await fetch(m.image, { signal: AbortSignal.timeout(9000) }); const buf = new Uint8Array(await ir.arrayBuffer()); const mime = buf.length < 5 * 1024 * 1024 ? sniffImage(buf) : null; if (mime) { const path = `imports/${Date.now()}-${randomBytes(4).toString("hex")}.${IMAGE_TYPES[mime]}`; const up = await db.storage.from("article-images").upload(path, buf, { contentType: mime, cacheControl: "31536000" }); if (!up.error) cover = db.storage.from("article-images").getPublicUrl(path).data.publicUrl; } } catch {} }
   const title = m.title.slice(0, 200); const desc = (m.description ?? "").slice(0, 400);
   let slug = articleSlug(title); const pub = m.published && !isNaN(Date.parse(m.published)) ? new Date(m.published).toISOString() : null;
-  const base = { title, excerpt: desc || null, body: desc ? `${desc}\n\nThis article was first published on ${c.host.replace(/^www\./, "")}. Read the full article at the link above.` : "", cover_url: cover, cover_alt: title, author_id, author_name: name, author_bio: bio, author_slug: aslug, author_photo_url: photo, author_links: links,
+  const base = { title, excerpt: desc || null, body: src.md || desc, cover_url: cover, cover_alt: title, author_id, author_name: name, author_bio: bio, author_slug: aslug, author_photo_url: photo, author_links: links,
     tags: [], status: "draft", published_at: pub, source_url: c.url, source_name: m.site || c.host.replace(/^www\./, "") };
   let rid = "";
   for (let n = 0; n < 4; n++) { const { data, error } = await db.from("articles").insert({ ...base, slug }).select("id").single(); if (!error) { rid = data.id; break; } if (/duplicate|unique/i.test(error.message)) { slug = `${articleSlug(title).slice(0, 70)}-${randomBytes(2).toString("hex")}`; continue; } return { error: /source_url/.test(error.message) ? "Run SQL part 27 first." : error.message }; }
   if (!rid) return { error: "Could not save the article." }; await audit(s, "article.import_external", "articles", rid, { url: c.url });
-  redirect(`/admin/articles/${rid}`);
+  redirect(`/admin/articles/${rid}?fetch=${src.partial ? "partial" : "ok"}`);
 }

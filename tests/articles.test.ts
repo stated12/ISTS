@@ -41,3 +41,13 @@ test("external article metadata", () => {
   const ok = checkSource("https://open.substack.com/pub/generalswarroom/p/x?utm_source=share&r=47xm4w"); assert.ok(ok.ok); if (ok.ok) assert.equal(ok.url, "https://open.substack.com/pub/generalswarroom/p/x");
   assert.equal(checkSource("http://substack.com/p/x").ok, false); assert.equal(checkSource("https://evil.com/p").ok, false); assert.equal(checkSource("https://substack.com.evil.com/p").ok, false); assert.equal(checkSource("https://127.0.0.1/").ok, false);
 });
+import { mainHtml, htmlToMarkdown, jsonLdBody } from "../lib/htmlmd.ts";
+test("full article extraction to markdown", () => {
+  const filler = "Body text of the article that goes on. ".repeat(20);
+  const html = `<html><body><nav>menu</nav><div class="post"><div class="available-content"><div class="body markup"><h2>Section &amp; One</h2><p>First <strong>bold</strong> and <em>it</em> with <a href="/p/other?utm=1">a link</a> and <a href="javascript:x()">bad</a>.</p><div class="captioned-image-container"><figure><a class="image-link"><img src="https://substackcdn.com/image/fetch/x_y.jpeg" alt="A chart"></a></figure></div><blockquote><p>Quoted</p></blockquote><ul><li>one</li><li>two</li></ul><p>${filler}</p><div class="subscription-widget-wrap"><div>Subscribe now</div></div><script>alert(1)</script></div></div></div><footer>f</footer></body></html>`;
+  const inner = mainHtml(html); assert.ok(inner); const md = htmlToMarkdown(inner!, "https://x.substack.com/p/a");
+  assert.match(md, /## Section & One/); assert.match(md, /\*\*bold\*\*/); assert.match(md, /\[a link\]\(https:\/\/x\.substack\.com\/p\/other\?utm=1\)/); assert.doesNotMatch(md, /javascript|alert|Subscribe now|menu/);
+  assert.match(md, /!\[A chart\]\(https:\/\/substackcdn\.com\/image\/fetch\/x_y\.jpeg\)/); assert.match(md, /> Quoted/); assert.match(md, /- one\n- two/);
+  assert.match(renderMarkdown(md), /<h2>Section &amp; One<\/h2>/);
+  const ld = jsonLdBody(`<script type="application/ld+json">{"@graph":[{"articleBody":"${"para one. ".repeat(60)}\\n${"para two. ".repeat(10)}"}]}</script>`); assert.ok(ld && ld.includes("\n\n"));
+});
