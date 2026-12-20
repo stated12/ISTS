@@ -62,7 +62,7 @@ export default async function Home() {
         <p className="mt-2 max-w-3xl text-slate">Independent, evidence-based intelligence on frontier defence, security and dual-use technology: where it stands, what could go wrong, and what to ask before you invest. Not investment advice.</p>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{INVESTOR_OFFERS.slice(0, 3).map((o) => <Card key={o.title} href={o.href}><h3 className="text-lg">{o.title}</h3><p className="mt-2 text-sm text-slate">{o.body}</p></Card>)}</div>
         <div className="mt-6 flex flex-wrap gap-2">{WATCHLIST.map((w) => <Link key={w.slug} href={`/investors/watchlist/${w.slug}`} className="rounded-full border border-line bg-ivory px-4 py-2 text-sm no-underline hover:border-navy-2">{w.title}</Link>)}</div>
-        <div className="mt-6"><Button href="/collaborate/investor-briefing">Request an investor briefing</Button></div>
+        <div className="mt-6"><Button href="/collaborate/investor-briefing?interest=invest&from=/">I want to invest</Button> <Button href="/collaborate/investor-briefing?interest=advice&from=/" variant="ghost">I need advice</Button> <Button href="/collaborate/technology-submission?role=company&from=/" variant="ghost">I have a technology</Button></div>
       </Section>
       <Section>
         <h2 className="text-3xl">Seven research divisions</h2>

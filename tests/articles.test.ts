@@ -59,3 +59,11 @@ test("advisors seed matches migration and dates work", () => {
   assert.equal(isUpcoming({ effective_from: "2027-01-01" }, "2026-12-20"), true); assert.equal(isUpcoming({ effective_from: "2027-01-01" }, "2027-01-01"), false); assert.equal(isUpcoming({ effective_from: null }), false);
   assert.equal(fullName({ name: "Lt Gen A", honours: "PVSM" }), "Lt Gen A, PVSM");
 });
+import { FORMS, validate } from "../lib/forms.ts";
+test("forms collect phone numbers and purpose", () => {
+  for (const k of ["investor-briefing", "technology-submission", "funding", "startup-industry", "speaker-request"]) assert.ok(FORMS[k].fields.find((f) => f.name === "phone")?.required, k);
+  assert.ok(FORMS.contact.fields.find((f) => f.name === "interest")?.required); assert.ok(FORMS["investor-briefing"].fields.find((f) => f.name === "interest")?.codes?.invest);
+  const base = { full_name: "A B", email: "a@b.co", organisation: "X", interest: "Explore an investment", theme: "Quantum", message: "hello", consent: "on" };
+  assert.equal(validate(FORMS["investor-briefing"], { ...base, phone: "+91 98765 43210" }).ok, true);
+  assert.equal(validate(FORMS["investor-briefing"], { ...base, phone: "12" }).ok, false); assert.equal(validate(FORMS["investor-briefing"], { ...base, phone: "abc" }).ok, false); assert.equal(validate(FORMS["investor-briefing"], base).ok, false);
+});

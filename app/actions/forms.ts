@@ -18,6 +18,7 @@ export async function submitForm(_prev: FormState, fd: FormData): Promise<FormSt
   const raw: Record<string, unknown> = {};
   fd.forEach((v, k) => { if (typeof v === "string") raw[k] = v; });
   const v = validate(form, raw);
+  const src = String(raw._source ?? ""); if (/^\/[\w\-/#?=&.]{0,120}$/.test(src)) v.clean._source = src;
   if (!v.ok) return { ok: false, errors: v.errors, values: v.clean, message: "Please correct the highlighted fields." };
 
   if (!adminConfigured()) return { ok: false, values: v.clean, message: "Submissions are not available right now because the server is not fully configured. Nothing was saved. Please email us instead or try again later." };

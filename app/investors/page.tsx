@@ -9,8 +9,17 @@ export default async function Investors() {
   const listings = await getListings();
   return (<>
     <PageHeader eyebrow="Investors" title="Independent intelligence for strategic-technology investors" lead="Frontier defence, security and dual-use technologies are reshaping markets and risk. We help investors ask better questions: what is real, how ready it is, who the buyer is, and what the legal and ethical limits are." />
+    <Section>
+      <h2 className="text-3xl">How can we help you?</h2>
+      <div className="mt-6 grid gap-4 sm:grid-cols-3">
+        <Card href="/collaborate/investor-briefing?interest=invest&from=/investors"><h3 className="text-lg">I want to invest</h3><p className="mt-2 text-sm text-slate">Explore a technology theme or opportunity. We reply with scope and next steps.</p></Card>
+        <Card href="/collaborate/investor-briefing?interest=advice&from=/investors"><h3 className="text-lg">I need independent advice</h3><p className="mt-2 text-sm text-slate">Ask for an evidence-based briefing on a sector, risk or policy question.</p></Card>
+        <Card href="/collaborate/technology-submission?role=company&from=/investors"><h3 className="text-lg">I have a technology</h3><p className="mt-2 text-sm text-slate">Submit a publicly documented technology for a foundational review.</p></Card>
+      </div>
+      <p className="mt-4 text-sm text-slate">We ask for a phone number so the right person can call you back. It is used only to respond to your enquiry.</p>
+    </Section>
     <Section tone="white">
-      <div className="flex flex-wrap gap-3"><Button href="/investors/watchlist">Explore the watchlist</Button><Button href="/collaborate/investor-briefing" variant="ghost">Request a briefing</Button><Button href="/collaborate/technology-submission" variant="ghost">Submit a technology</Button></div>
+      <div className="flex flex-wrap gap-3"><Button href="/investors/watchlist">Explore the watchlist</Button><Button href="/collaborate/investor-briefing?from=/investors" variant="ghost">Request a briefing</Button><Button href="/collaborate/technology-submission?role=company&from=/investors" variant="ghost">Submit a technology</Button></div>
       <div className="mt-8"><Notice tone="warn">{INVESTOR_DISCLAIMER}</Notice></div>
     </Section>
     <Section>

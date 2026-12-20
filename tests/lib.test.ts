@@ -15,7 +15,7 @@ test("form validation requires consent and required fields", () => {
   assert.ok(r.errors.email); assert.ok(r.errors.consent);
 });
 test("form validation accepts a valid submission", () => {
-  const r = validate(FORMS.contact, { full_name: "Asha Rao", email: "a@example.org", topic: "Research", message: "Hello", consent: "on" });
+  const r = validate(FORMS.contact, { full_name: "Asha Rao", email: "a@example.org", interest: "Media or press", topic: "Research", message: "Hello", consent: "on" });
   assert.equal(r.ok, true); assert.equal(r.clean.full_name, "Asha Rao");
 });
 test("select values outside the list are rejected", () => {

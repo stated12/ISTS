@@ -18,7 +18,7 @@ export default async function Theme({ params }: { params: Promise<{ slug: string
       <div><h2 className="text-2xl">Governance and limits</h2><p className="mt-2">{w.governance}</p></div>
       <div><h2 className="text-2xl">Diligence questions</h2><List items={w.diligence} /></div>
       {course && <div><h2 className="text-2xl">Learn more</h2><p className="mt-2">Free course: <Link href={`/training/${course.slug}`}>{course.title}</Link></p></div>}
-      <div className="flex flex-wrap gap-3"><Button href="/collaborate/investor-briefing">Request a briefing</Button><Button href="/collaborate/technology-submission" variant="ghost">Submit a technology</Button><Button href="/investors/watchlist" variant="ghost">All themes</Button></div>
+      <div className="flex flex-wrap gap-3"><Button href={`/collaborate/investor-briefing?interest=advice&from=/investors/watchlist/${w.slug}`}>Request a briefing</Button><Button href={`/collaborate/technology-submission?role=company&from=/investors/watchlist/${w.slug}`} variant="ghost">Submit a technology</Button><Button href="/investors/watchlist" variant="ghost">All themes</Button></div>
       <Notice tone="warn">{INVESTOR_DISCLAIMER} Content is policy and market level and is not a technical or procurement recommendation.</Notice>
     </div></Section></>);
 }

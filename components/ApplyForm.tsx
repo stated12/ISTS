@@ -6,7 +6,7 @@ import type { FormDef } from "@/lib/forms";
 const init: FormState = { ok: false };
 const cls = "mt-1 block w-full rounded-md border border-slate/50 bg-white px-3 py-2.5 text-base focus:border-navy";
 
-export function ApplyForm({ form, consent }: { form: FormDef; consent: string }) {
+export function ApplyForm({ form, consent, defaults = {} }: { form: FormDef; consent: string; defaults?: Record<string, string> }) {
   const [state, action, pending] = useActionState(submitForm, init);
   if (state.ok && state.reference) {
     return (
@@ -17,10 +17,10 @@ export function ApplyForm({ form, consent }: { form: FormDef; consent: string })
       </div>
     );
   }
-  const errs = state.errors ?? {}; const vals = state.values ?? {};
+  const errs = state.errors ?? {}; const vals = { ...defaults, ...(state.values ?? {}) };
   return (
     <form action={action} noValidate className="space-y-5" encType="multipart/form-data">
-      <input type="hidden" name="_form" value={form.slug} />
+      <input type="hidden" name="_form" value={form.slug} /><input type="hidden" name="_source" value={defaults._source ?? ""} />
       <div className="hidden" aria-hidden="true"><label>Leave this empty<input name="company_url" tabIndex={-1} autoComplete="off" /></label></div>
       {(state.message || Object.keys(errs).length > 0) && (
         <div role="alert" tabIndex={-1} className="rounded-md border-l-4 border-danger bg-[#fdecec] p-4 text-sm">
@@ -41,8 +41,9 @@ export function ApplyForm({ form, consent }: { form: FormDef; consent: string })
           ) : f.type === "file" ? (
             <input id={`f-${f.name}`} name={f.name} type="file" accept="application/pdf" className="mt-1 block w-full text-sm" />
           ) : (
-            <input id={`f-${f.name}`} name={f.name} type={f.type === "url" ? "url" : f.type} maxLength={f.max} defaultValue={vals[f.name] ?? ""} required={f.required} autoComplete={f.type === "email" ? "email" : undefined} aria-invalid={!!errs[f.name]} aria-describedby={errs[f.name] ? `e-${f.name}` : undefined} className={cls} />
+            <input id={`f-${f.name}`} name={f.name} type={f.type === "url" ? "url" : f.type} maxLength={f.max} defaultValue={vals[f.name] ?? ""} required={f.required} autoComplete={f.type === "email" ? "email" : f.type === "tel" ? "tel" : undefined} inputMode={f.type === "tel" ? "tel" : undefined} aria-invalid={!!errs[f.name]} aria-describedby={errs[f.name] ? `e-${f.name}` : undefined} className={cls} />
           )}
+          {f.help && <p className="mt-1 text-xs text-slate">{f.help}</p>}
           {errs[f.name] && <p id={`e-${f.name}`} className="mt-1 text-sm text-danger">{errs[f.name]}</p>}
         </div>
       ))}
