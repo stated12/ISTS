@@ -18,7 +18,7 @@ async function shrink(file: File): Promise<File> {
   } catch { return file; }
 }
 
-export function ArticleEditor({ article, images: initial, isEditor, canEdit, canDelete, defaultAuthor }: { article: EditorArticle | null; images: Img[]; isEditor: boolean; canEdit: boolean; canDelete: boolean; defaultAuthor: string }) {
+export function ArticleEditor({ article, images: initial, isEditor, canEdit, canDelete, defaultAuthor, authors = [] }: { article: EditorArticle | null; images: Img[]; isEditor: boolean; canEdit: boolean; canDelete: boolean; defaultAuthor: string; authors?: { slug: string; name: string }[] }) {
   const [s, run, pending] = useActionState(saveArticle, {} as AMsg);
   const a = article; const taRef = useRef<HTMLTextAreaElement>(null);
   const [body, setBody] = useState(a?.body ?? ""); const [cover, setCover] = useState(a?.cover_url ?? ""); const [preview, setPreview] = useState(false);
@@ -46,6 +46,7 @@ export function ArticleEditor({ article, images: initial, isEditor, canEdit, can
       <fieldset disabled={!canEdit} className="space-y-4">
         <label className="block text-sm font-semibold">Title<input name="title" required maxLength={200} defaultValue={a?.title ?? ""} className={inputCls} /></label>
         <label className="block text-sm font-semibold">Subtitle (optional)<input name="subtitle" maxLength={300} defaultValue={a?.subtitle ?? ""} className={inputCls} /></label>
+        {isEditor && authors.length > 0 && <label className="block text-sm font-semibold">Write on behalf of<select name="author_key" defaultValue="keep" className={inputCls}><option value="keep">{a ? "Keep current author" : "Myself"}</option>{a && <option value="me">Myself</option>}{authors.map((x) => <option key={x.slug} value={x.slug}>{x.name} (Strategic Advisor)</option>)}</select></label>}
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block text-sm font-semibold">Author name (as shown)<input name="author_name" required maxLength={120} defaultValue={a?.author_name ?? defaultAuthor} className={inputCls} /></label>
           <label className="block text-sm font-semibold">Tags (comma separated)<input name="tags" defaultValue={a?.tags ?? ""} placeholder="defence, policy, AI" className={inputCls} /></label>

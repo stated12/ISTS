@@ -79,6 +79,13 @@ Q "select public.bump_article_view('ar-pub', true, 'example.com'); select public
 expect "view counter counts published only" '^1\|1$' "select sum(views)||'|'||(select count(*) from article_referrers) from article_views_daily"
 expect "contributor role exists" '^1$' "select count(*) from roles where code='contributor'"
 Q "delete from articles where slug like 'ar-%'" >/dev/null
+# --- advisors
+Q "insert into advisors(slug,name,status,consent_confirmed) values ('adv-pub','a','published',true),('adv-draft','b','draft',false)" >/dev/null
+expect "anon sees only published advisors" '^1$' "$(as anon "" "select count(*) from advisors where slug like 'adv-%'")"
+expect "published advisor needs consent" 'check constraint' "insert into advisors(slug,name,status,consent_confirmed) values ('adv-bad','c','published',false)"
+expect "no-role user cannot write advisors" 'row-level security|permission denied' "$(as authenticated $U_NONE "insert into advisors(slug,name) values ('adv-x','x')")"
+expect "seeded advisors present" '^[4-9]$|^[1-9][0-9]$' "select count(*) from advisors where slug in ('shokin-chauhan','ashok-bhim-shivane','manoj-kumar-channan','mandhir-singh')"
+Q "delete from advisors where slug like 'adv-%'" >/dev/null
 # --- every public table has RLS
 expect "all public tables have RLS" '^0$' "select count(*) from pg_tables where schemaname='public' and not rowsecurity"
 # cleanup

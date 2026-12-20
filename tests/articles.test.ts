@@ -51,3 +51,11 @@ test("full article extraction to markdown", () => {
   assert.match(renderMarkdown(md), /<h2>Section &amp; One<\/h2>/);
   const ld = jsonLdBody(`<script type="application/ld+json">{"@graph":[{"articleBody":"${"para one. ".repeat(60)}\\n${"para two. ".repeat(10)}"}]}</script>`); assert.ok(ld && ld.includes("\n\n"));
 });
+import { readFileSync } from "node:fs";
+import { ADVISORS_FALLBACK, isUpcoming, fullName } from "../lib/content/advisors.ts";
+test("advisors seed matches migration and dates work", () => {
+  const sql = readFileSync(new URL("../supabase/migrations/0011_advisors.sql", import.meta.url), "utf8");
+  for (const a of ADVISORS_FALLBACK) { assert.ok(sql.includes(`'${a.slug}'`), a.slug); assert.ok(sql.includes(a.name.replace(/'/g, "''")), a.name); }
+  assert.equal(isUpcoming({ effective_from: "2027-01-01" }, "2026-12-20"), true); assert.equal(isUpcoming({ effective_from: "2027-01-01" }, "2027-01-01"), false); assert.equal(isUpcoming({ effective_from: null }), false);
+  assert.equal(fullName({ name: "Lt Gen A", honours: "PVSM" }), "Lt Gen A, PVSM");
+});

@@ -5,7 +5,8 @@ import { getDivisions, getPublications, getTechs, getProgramme } from "@/lib/dat
 import { TOPICS } from "@/lib/content/topics";
 import { DivisionIcon } from "@/components/Icons";
 import { TEAM } from "@/lib/content/team";
-import { getArticleList } from "@/lib/data";
+import { getArticleList, getAdvisors, getAuthorSlugsWithArticles } from "@/lib/data";
+import { AdvisorCard } from "@/components/AdvisorCard";
 import { WATCHLIST, INVESTOR_OFFERS } from "@/lib/content/investors";
 
 export const revalidate = 300;
@@ -15,6 +16,8 @@ export default async function Home() {
   const [divs, pubs, techs, prog] = await Promise.all([getDivisions(), getPublications(), getTechs(), getProgramme("dual-use-technology-translation-initiative")]);
   const flagship = await getProgramme("india-future-security-review");
   const latest = (await getArticleList(3));
+  const advisors = await getAdvisors(); const advWithArticles = await getAuthorSlugsWithArticles();
+  const leaders = advisors.filter((a) => a.show_on_home_leadership); const showcase = advisors.filter((a) => !a.show_on_home_leadership);
   return (
     <>
       <section className="relative overflow-hidden bg-gradient-to-br from-navy via-[#12284a] to-navy-2 text-ivory">
@@ -87,8 +90,8 @@ export default async function Home() {
         <div className="mt-3 flex flex-wrap gap-2">{TOPICS.map((t) => <Link key={t.slug} href={`/topics/${t.slug}`} className="rounded-full bg-navy px-4 py-2 text-sm text-ivory no-underline">{t.title}</Link>)}</div>
       </Section>
       <Section>
-        <div className="flex items-end justify-between gap-4"><h2 className="text-3xl">Founder and advisers</h2><Link href="/people">All people</Link></div>
-        <div className="mt-6 grid gap-5 sm:grid-cols-3">
+        <div className="flex items-end justify-between gap-4"><h2 className="text-3xl">Leadership</h2><Link href="/advisors">Meet our Strategic Advisors →</Link></div>
+        <div className="mx-auto mt-6 grid max-w-3xl gap-5 sm:grid-cols-2">
           {TEAM.map((t) => (
             <div key={t.slug} className="rounded-lg border border-line bg-paper p-5 text-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -96,8 +99,23 @@ export default async function Home() {
               <h3 className="mt-4 text-xl">{t.name}</h3><p className="text-sm font-semibold text-gold-ink">{t.designation ?? t.category}</p>
             </div>
           ))}
+          {leaders.map((a) => (
+            <Link key={a.slug} href={`/advisors/${a.slug}`} className="rounded-lg border border-line bg-paper p-5 text-center no-underline">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={a.photo_url ?? ""} alt={`Portrait of ${a.name}`} width={240} height={240} loading="lazy" className="mx-auto h-40 w-40 rounded-full object-cover object-top ring-4 ring-[#f3e9cf]" />
+              <h3 className="mt-4 text-xl">{a.name}</h3>{a.honours && <p className="text-xs font-semibold text-gold-ink">{a.honours}</p>}<p className="mt-1 text-sm text-slate">Strategic Advisor · {a.designation}</p>
+            </Link>
+          ))}
         </div>
       </Section>
+      {showcase.length > 0 && <section aria-labelledby="adv-h" className="bg-[#0b1a33] py-14 text-ivory"><Container>
+        <p className="text-center text-sm font-semibold uppercase tracking-[0.25em] text-[#e6c46a]">With gratitude and pride</p>
+        <h2 id="adv-h" className="mt-2 text-center font-serif text-3xl text-ivory sm:text-4xl">Our Strategic Advisors</h2>
+        <div className="mx-auto mt-4 h-0.5 w-24 bg-gradient-to-r from-transparent via-[#e6c46a] to-transparent" aria-hidden="true" />
+        <p className="mx-auto mt-4 max-w-2xl text-center font-serif text-lg italic text-ivory/85">We are honoured to be guided by distinguished leaders in defence, security and public service.</p>
+        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{showcase.map((a) => <AdvisorCard key={a.slug} a={a} dark hasArticles={advWithArticles.has(a.slug)} />)}</div>
+        <p className="mt-8 text-center"><Link href="/advisors" className="rounded-md border border-[#e6c46a] px-5 py-3 font-semibold text-[#e6c46a] no-underline">Meet all Strategic Advisors</Link></p>
+      </Container></section>}
       <section aria-label="Closing banner" className="bg-navy text-ivory">
         <div className="tricolour" aria-hidden="true" />
         {/* eslint-disable-next-line @next/next/no-img-element */}

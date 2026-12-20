@@ -33,7 +33,7 @@ export type NavItem = { label: string; href: string; children?: { label: string;
 export const NAV: NavItem[] = [
   { label: "About", href: "/about", children: [
     { label: "Overview", href: "/about" }, { label: "Mission & Vision", href: "/about/mission-vision" },
-    { label: "Governance", href: "/about/governance" }, { label: "Ethics & Independence", href: "/about/ethics-independence" },
+    { label: "Governance", href: "/about/governance" }, { label: "Strategic Advisors", href: "/advisors" }, { label: "Ethics & Independence", href: "/about/ethics-independence" },
     { label: "Annual Reports", href: "/about/annual-reports" }, { label: "Contact", href: "/contact" } ] },
   { label: "Investors", href: "/investors", children: [
     { label: "Investor overview", href: "/investors" }, { label: "Technology watchlist", href: "/investors/watchlist" }, { label: "Technology submissions", href: "/investors/submissions" },

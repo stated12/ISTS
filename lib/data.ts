@@ -1,4 +1,5 @@
 import "server-only";
+import { ADVISORS_FALLBACK, type Advisor } from "@/lib/content/advisors";
 import { supabasePublic } from "./supabase/public";
 import { DIVISIONS, type Division } from "./content/divisions";
 import { TECHS, type Tech, DISCLAIMER } from "./content/technologies";
@@ -120,4 +121,15 @@ export async function getArticleBySlug(slug: string): Promise<(ArticleCard & { b
 export async function getAuthorArticles(authorSlug: string): Promise<{ articles: ArticleCard[]; name: string; bio: string | null; photo: string | null; links: Record<string, string> } | null> {
   const r = await rows<any>((db) => db.from("articles").select(`${ACOLS},author_bio,author_links`).eq("status", "published").eq("author_slug", authorSlug).order("published_at", { ascending: false }));
   if (!r?.length) return null; const f = r[0]; return { articles: r, name: f.author_name, bio: f.author_bio, photo: f.author_photo_url, links: f.author_links ?? {} };
+}
+
+const ADV_COLS = "slug,name,honours,designation,bio,focus,photo_url,announcement_url,linkedin,effective_from,show_on_home_leadership,sort_order";
+export async function getAdvisors(): Promise<Advisor[]> {
+  const r = await rows<Advisor>((db) => db.from("advisors").select(ADV_COLS).eq("status", "published").eq("consent_confirmed", true).order("sort_order").order("name"));
+  return r && r.length ? r : ADVISORS_FALLBACK;
+}
+export async function getAdvisor(slug: string): Promise<Advisor | null> { return (await getAdvisors()).find((a) => a.slug === slug) ?? null; }
+export async function getAuthorSlugsWithArticles(): Promise<Set<string>> {
+  const r = await rows<{ author_slug: string | null }>((db) => db.from("articles").select("author_slug").eq("status", "published").not("author_slug", "is", null));
+  return new Set((r ?? []).map((x) => x.author_slug!).filter(Boolean));
 }

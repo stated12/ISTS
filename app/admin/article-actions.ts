@@ -45,12 +45,19 @@ export async function saveArticle(_p: AMsg, fd: FormData): Promise<AMsg> {
   if (intent === "changes" || intent === "reject") row.review_note = note; else if (intent === "submit" || intent === "publish") row.review_note = null;
   if (intent === "submit") row.submitted_at = new Date().toISOString();
   if (intent === "publish") { row.published_by = s.id; if (!cur?.published_at) row.published_at = new Date().toISOString(); }
-  const { data: prof } = cur && !cur.author_id ? { data: null } : await db.from("author_profiles").select("slug,photo_url,bio,linkedin,x,instagram,facebook,website").eq("user_id", cur?.author_id ?? s.id).maybeSingle();
+  const key = editor ? String(fd.get("author_key") ?? "") : "";
+  if (key && key !== "keep") {
+    if (key === "me") { row.author_id = s.id; }
+    else { const { data: ad } = await db.from("advisors").select("slug,name,designation,photo_url,linkedin").eq("slug", key).maybeSingle(); if (!ad) return { error: "Unknown author." };
+      row.author_id = null; row.author_name = ad.name; row.author_slug = ad.slug; row.author_photo_url = ad.photo_url; row.author_links = ad.linkedin ? { linkedin: ad.linkedin } : {}; if (!row.author_bio) row.author_bio = ad.designation; }
+  }
+  const skipProfile = (key && key !== "keep" && key !== "me") || (cur && !cur.author_id && key !== "me");
+  const { data: prof } = skipProfile ? { data: null } : await db.from("author_profiles").select("slug,photo_url,bio,linkedin,x,instagram,facebook,website").eq("user_id", key === "me" ? s.id : cur?.author_id ?? s.id).maybeSingle();
   if (prof) { row.author_slug = prof.slug; row.author_photo_url = prof.photo_url; row.author_links = Object.fromEntries(["linkedin", "x", "instagram", "facebook", "website"].filter((k) => (prof as any)[k]).map((k) => [k, (prof as any)[k]])); if (!row.author_bio) row.author_bio = prof.bio; }
   let rid = id; let slug: string = cur?.slug ?? "";
   if (cur) { const { error } = await db.from("articles").update(row).eq("id", id); if (error) return { error: error.message }; }
   else {
-    row.author_id = s.id; slug = articleSlug(title);
+    if (!("author_id" in row)) row.author_id = s.id; slug = articleSlug(title);
     for (let n = 0; n < 4; n++) {
       const { data, error } = await db.from("articles").insert({ ...row, slug }).select("id").single();
       if (!error) { rid = data.id; break; }
@@ -168,7 +175,8 @@ export async function importExternal(_p: AMsg, fd: FormData): Promise<AMsg> {
   let author_id: string | null = null; let name = "", bio: string | null = null, photo: string | null = null, aslug: string | null = null; const links: Record<string, string> = {};
   if (who === "me") { author_id = s.id; const { data: p } = await db.from("author_profiles").select("*").eq("user_id", s.id).maybeSingle(); name = p?.display_name ?? s.email.split("@")[0]; bio = p?.bio ?? null; photo = p?.photo_url ?? null; aslug = p?.slug ?? null; for (const k of SOCIALS) if (p?.[k]) links[k] = p[k]; }
   else if (who === "custom") { name = String(fd.get("custom_name") ?? "").trim().slice(0, 120) || m.author || ""; if (!name) return { error: "Type the author's name." }; aslug = articleSlug(name).slice(0, 60); }
-  else { const t = TEAM.find((x) => x.slug === who); if (!t) return { error: "Unknown author." }; name = t.name; bio = String(fd.get("author_bio") ?? "").trim().slice(0, 600) || [t.designation, t.bio].filter(Boolean).join(". "); photo = t.photo; aslug = t.slug; }
+  else if (who === "founder") { const t = TEAM[0]; name = t.name; bio = t.designation ?? null; photo = t.photo; aslug = t.slug; }
+  else { const { data: ad } = await db.from("advisors").select("slug,name,designation,photo_url,linkedin").eq("slug", who).maybeSingle(); if (!ad) return { error: "Unknown author." }; name = ad.name; bio = String(fd.get("author_bio") ?? "").trim().slice(0, 600) || ad.designation; photo = ad.photo_url; aslug = ad.slug; if (ad.linkedin) links.linkedin = ad.linkedin; }
   const li = cleanSocial("linkedin", String(fd.get("linkedin") ?? "")); if (li === null) return { error: "The LinkedIn link is not valid." }; if (li) links.linkedin = li;
   links.substack = new URL(c.url).origin;
   // Copy the cover picture into our own storage (no hot-linking, works under our security policy).
