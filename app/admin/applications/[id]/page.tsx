@@ -20,7 +20,8 @@ export default async function App({ params }: { params: Promise<{ id: string }> 
   for (const r of reviewerRoles ?? []) { const { data } = await db.auth.admin.getUserById(r.user_id); names[r.user_id] = data.user?.email ?? r.user_id; }
   const writable = can(s.roles, "applications", "write"); const next = allowedNext(a.status as Status);
   return (
-    <div className="space-y-8"><div><p className="text-sm text-slate">{a.kind}</p><h1 className="text-3xl">{a.reference}</h1><p className="mt-1">Status: <strong>{a.status}</strong>. Acknowledgement email: {a.ack_email_status}.</p></div>
+    <div className="space-y-8"><div><p className="text-sm text-slate">{a.kind}</p><h1 className="text-3xl">{a.reference}</h1><p className="mt-1">Status: <strong>{a.status}</strong>. Acknowledgement email: {a.ack_email_status}.</p>
+        <p className="mt-2 text-sm"><strong>{a.applicant_name}</strong>{a.organisation ? `, ${a.organisation}` : ""} · <a href={`mailto:${a.applicant_email}`}>{a.applicant_email}</a> · Received {new Date(a.created_at).toLocaleString("en-IN")}</p></div>
       <section className="rounded-lg border border-line bg-paper p-5"><h2 className="text-xl">Submission</h2><dl className="mt-3 grid gap-3 sm:grid-cols-2">{Object.entries(a.data as Record<string, string>).map(([k, v]) => <div key={k}><dt className="text-xs font-semibold uppercase text-slate">{k.replace(/_/g, " ")}</dt><dd className="whitespace-pre-line">{v}</dd></div>)}</dl>
         {(docs ?? []).length > 0 && <div className="mt-4"><h3 className="text-lg">Attachments (private)</h3>{docs!.map((d) => <DocLink key={d.id} appId={id} path={d.path} name={d.original_name ?? "file"} />)}</div>}</section>
       {writable && next.length > 0 && <section className="rounded-lg border border-line bg-paper p-5"><h2 className="text-xl">Change status</h2><ActionForm action={changeStatus} label="Update status"><input type="hidden" name="id" value={id} />
