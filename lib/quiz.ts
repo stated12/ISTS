@@ -1,5 +1,5 @@
 import { randomInt } from "node:crypto";
-export const PASS_RATIO = 0.75;
+export const PASS_RATIO = 0.8;
 export type Grade = { correct: number; total: number; passed: boolean };
 // Pure grading: answers[i] is the chosen option index (or -1 / undefined when unanswered).
 export function gradeQuiz(answers: (number | undefined)[], key: number[]): Grade {
