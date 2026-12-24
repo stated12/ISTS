@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
+import { QUIZ_SIZE } from "@/lib/quiz";
 import { PageHeader, Section, Button, Notice } from "@/components/ui";
 import { renderMarkdown } from "@/lib/markdown";
-import { QuizForm } from "@/components/QuizForm";
-import { COURSES } from "@/lib/content/courses";
+import { ALL_COURSES as COURSES } from "@/lib/content/courses";
 import { getCourse } from "@/lib/data";
 export const revalidate = 300;
 export async function generateStaticParams() { return COURSES.map((c) => ({ slug: c.slug })); }
@@ -20,9 +20,11 @@ export default async function Course({ params }: { params: Promise<{ slug: strin
       {b.exercises.length > 0 && <section className="mt-10"><h2 className="text-2xl">Practice tasks (optional)</h2><ol className="mt-3 list-decimal space-y-3 pl-5">{b.exercises.map((e) => <li key={e}>{e}</li>)}</ol></section>}
       {b.further.length > 0 && <section className="mt-8"><h2 className="text-xl">Go further</h2><p className="text-sm text-slate">Search for these topics and institutions in reliable sources:</p><ul className="mt-2 list-disc space-y-1 pl-5">{b.further.map((e) => <li key={e}>{e}</li>)}</ul></section>}
       <hr className="my-10 border-line" />
-      <h2 className="text-2xl">Quiz</h2>
-      <p className="mt-1 text-sm text-slate">{b.questions.length} questions that test understanding, not memory. Score at least 80% to receive a free certificate of completion. You can retry.</p>
-      <div className="mt-4"><QuizForm slug={b.slug} questions={b.questions} /></div>
+      <section className="rounded-xl border border-navy/30 bg-ivory p-5">
+        <h2 className="text-2xl">Final assessment</h2>
+        <p className="mt-2 text-sm">When you have studied all the lessons, take the assessment on its own page. Each attempt draws {Math.min(QUIZ_SIZE, b.questions.length)} questions at random from a bank of {b.questions.length}, so you cannot memorise or copy a previous attempt. Score at least 80% for a free certificate. You can retry.</p>
+        <div className="mt-4"><Button href={`/training/${b.slug}/quiz`}>Start the assessment</Button></div>
+      </section>
       <div className="mt-8"><Notice tone="info">Educational material only. Not legal, investment or professional advice. Certificates are not degrees or accreditation. <a href="/training">All courses</a></Notice></div>
     </div></Section></>);
   const c = await getCourse(slug); if (!c) notFound();

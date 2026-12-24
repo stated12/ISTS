@@ -11,7 +11,7 @@ const SIGNATORIES = [
 ];
 export default async function Certificate({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params; if (!CERT_PATTERN.test(code) || !adminConfigured()) notFound();
-  const { data: c } = await supabaseAdmin().from("certificates").select("code,learner_name,course_title,score,total,issued_at,revoked").eq("code", code).maybeSingle();
+  const { data: c } = await supabaseAdmin().from("certificates").select("code,learner_name,course_title,course_slug,score,total,issued_at,revoked").eq("code", code).maybeSingle();
   if (!c || c.revoked) notFound();
   const sign = process.env.CERT_SECOND_SIGNATORY === "off" ? SIGNATORIES.slice(0, 1) : SIGNATORIES;
   const date = new Date(c.issued_at).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
@@ -27,13 +27,13 @@ export default async function Certificate({ params }: { params: Promise<{ code: 
         <div className="tricolour mx-auto mt-4 h-1 w-40" />
         <p className="mt-6 text-sm text-slate">This certifies that</p>
         <p className="mt-2 break-words text-3xl font-semibold text-navy sm:text-4xl">{c.learner_name}</p>
-        <p className="mt-4 text-sm text-slate">has completed the introductory course</p>
+        <p className="mt-4 text-sm text-slate">{c.course_slug === "defence-mba-starter" ? "has completed all twelve weeks of the" : "has completed the course"}</p>
         <p className="mt-2 text-xl font-semibold text-navy sm:text-2xl">{c.course_title}</p>
-        <p className="mt-3 text-sm">and passed the course quiz with a score of {c.score} of {c.total}.</p>
+        <p className="mt-3 text-sm">{c.course_slug === "defence-mba-starter" ? `and passed all ${c.total} weekly assessments.` : `and passed the final assessment with a score of ${c.score} of ${c.total}.`}</p>
         <p className="mt-2 text-sm text-slate">Issued on {date}</p>
         <div className="mt-10 grid gap-8 sm:grid-cols-2">{sign.map((s) => (
           <div key={s.name}><div className="mx-auto h-px w-56 bg-navy" /><p className="mt-2 font-semibold text-navy">{s.name}</p><p className="text-xs text-slate">{s.role}</p></div>))}</div>
-        <p className="mt-8 text-[11px] leading-relaxed text-slate">This certificate records completion of an introductory ISTS Institute course. It is not an academic degree, a professional qualification, or a government or regulatory accreditation. Verify at /verify/{c.code}</p>
+        <p className="mt-8 text-[11px] leading-relaxed text-slate">This certificate records completion of an educational ISTS Institute course or programme. It is not an academic degree, a professional qualification, or a government or regulatory accreditation. Verify at /verify/{c.code}</p>
       </section>
     </div>
   );

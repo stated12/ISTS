@@ -3,18 +3,19 @@ import { useActionState } from "react";
 import { submitQuiz, type QuizState } from "@/app/actions/quiz";
 import type { QuizQ } from "@/lib/content/courses";
 
-export function QuizForm({ slug, questions }: { slug: string; questions: QuizQ[] }) {
+export function QuizForm({ slug, items }: { slug: string; items: { id: number; q: QuizQ }[] }) {
   const [s, run, pending] = useActionState(submitQuiz, {} as QuizState);
   const f = "mt-1 w-full rounded border border-line bg-white px-3 py-3 text-base";
   return (
     <form action={run} className="space-y-6">
       <input type="hidden" name="slug" value={slug} />
+      <input type="hidden" name="ids" value={items.map((x) => x.id).join(",")} />
       <div className="hidden" aria-hidden="true"><label>Company URL<input name="company_url" tabIndex={-1} autoComplete="off" /></label></div>
-      {questions.map((q, i) => (
+      {items.map(({ id, q }, i) => (
         <fieldset key={i} className="rounded border border-line bg-white p-4">
           <legend className="px-1 font-semibold text-navy">{i + 1}. {q.q}</legend>
           <div className="mt-2 space-y-2">{q.options.map((o, j) => (
-            <label key={j} className="flex min-h-11 cursor-pointer items-start gap-3 rounded p-2 hover:bg-ivory"><input type="radio" name={`q${i}`} value={j} required className="mt-1 h-5 w-5" /><span>{o}</span></label>))}</div>
+            <label key={j} className="flex min-h-11 cursor-pointer items-start gap-3 rounded p-2 hover:bg-ivory"><input type="radio" name={`a${id}`} value={j} required className="mt-1 h-5 w-5" /><span>{o}</span></label>))}</div>
         </fieldset>))}
       <div className="rounded border border-line bg-ivory p-4">
         <p className="text-sm font-semibold">To receive a certificate if you pass</p>

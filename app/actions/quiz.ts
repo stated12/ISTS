@@ -1,8 +1,8 @@
 "use server";
 import { redirect } from "next/navigation";
-import { COURSES } from "@/lib/content/courses";
+import { ALL_COURSES as COURSES } from "@/lib/content/courses";
 import { ANSWERS } from "@/lib/content/course-answers";
-import { gradeQuiz, certCode } from "@/lib/quiz";
+import { gradeQuiz, certCode, validIds } from "@/lib/quiz";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { adminConfigured } from "@/lib/supabase/env";
 import { allow } from "@/lib/ratelimit";
@@ -17,10 +17,12 @@ export async function submitQuiz(_p: QuizState, fd: FormData): Promise<QuizState
   if (String(fd.get("company_url") ?? "") !== "") return { message: "Could not submit." };
   const slug = String(fd.get("slug") ?? ""); const course = COURSES.find((c) => c.slug === slug); const key = ANSWERS[slug];
   if (!course || !key) return { message: "Unknown course." };
-  const answers = key.map((_, i) => { const v = fd.get(`q${i}`); return v === null || v === "" ? undefined : Number(v); });
+  const ids = validIds(String(fd.get("ids") ?? ""), key.length);
+  if (!ids) return { message: "This attempt has expired. Reload the assessment page to get a new set of questions." };
+  const answers = ids.map((id) => { const v = fd.get(`a${id}`); return v === null || v === "" ? undefined : Number(v); });
   if (answers.some((a) => a === undefined)) return { message: "Answer every question before submitting." };
-  const g = gradeQuiz(answers, key); const score = `${g.correct} of ${g.total}`;
-  if (!g.passed) return { message: `You scored ${score}. You need at least 80% to pass. Review the lessons and try again.`, score };
+  const g = gradeQuiz(answers, ids.map((id) => key[id])); const score = `${g.correct} of ${g.total}`;
+  if (!g.passed) return { message: `You scored ${score}. You need at least 80% to pass. Review the lessons and try again. A new attempt gives a different set of questions.`, score };
   const name = String(fd.get("name") ?? "").trim().slice(0, 120); const email = String(fd.get("email") ?? "").trim().toLowerCase().slice(0, 200);
   if (!name || !EMAIL.test(email)) return { message: `You scored ${score} and passed. Enter your name and a valid email to receive your certificate.`, score };
   if (fd.get("consent") !== "on") return { message: `You scored ${score} and passed. Tick the consent box to receive your certificate.`, score };
