@@ -62,3 +62,4 @@ Honest limits: lesson text and questions were AI-drafted and have NOT been revie
 - Quiz moved to its own page `/training/[slug]/quiz`: 8 random questions per attempt from the bank (`pickQuestions`, `validIds`), not shown under the lessons.
 - Defence MBA Starter Programme: 12 weekly modules (`MBA_WEEKS`, slugs `defence-mba-week-NN`) at `/programmes/defence-mba`, each with a weekly assessment and certificate; programme certificate via `app/actions/programme.ts` (requires all 12 weekly certificates for the same email; emailed, or shown directly if email is not configured).
 - No new SQL. Regenerate content with `gen2/build.py` (reads `gen2/out/*.json` and `gen2/mba/*.json`).
+- v22 addendum: nav 'Courses' + 'Defence MBA' items, homepage 'Learn free' section, Programmes page lists courses and MBA, footer renamed.

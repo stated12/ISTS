@@ -50,13 +50,17 @@ export const NAV: NavItem[] = [
     { label: "Strategic Reports", href: "/publications?type=strategic-report" }, { label: "Annual Flagship Report", href: "/programmes/india-future-security-review" },
     { label: "Expert Perspectives", href: "/publications?type=expert-perspective" } ] },
   { label: "People", href: "/people" },
-  { label: "Programmes", href: "/programmes" },
+  { label: "Programmes", href: "/programmes", children: [
+    { label: "All programmes", href: "/programmes" }, { label: "Defence MBA (12 weeks, free)", href: "/programmes/defence-mba" }, { label: "Free courses (50)", href: "/training" } ] },
+  { label: "Defence MBA", href: "/programmes/defence-mba" },
   { label: "Collaborate", href: "/collaborate", children: [
     { label: "Universities", href: "/collaborate/university" }, { label: "Startups & MSMEs", href: "/collaborate/startup-industry" },
     { label: "Industry", href: "/collaborate/startup-industry" }, { label: "Researchers", href: "/collaborate/researcher" },
     { label: "International Research", href: "/collaborate/international" }, { label: "Funding & Grants", href: "/collaborate/funding" } ] },
   { label: "Events", href: "/events" },
-  { label: "Training", href: "/training" },
+  { label: "Courses", href: "/training", children: [
+    { label: "All 50 free courses", href: "/training" }, { label: "Defence MBA starter (12 weeks)", href: "/programmes/defence-mba" },
+    { label: "For students", href: "/training#students" }, { label: "For investors", href: "/training#investors" }, { label: "For everyone", href: "/training#everyone" } ] },
   { label: "Support", href: "/support", children: [{ label: "Membership & donations", href: "/support" }, { label: "Newsletter", href: "/newsletter" }, { label: "Request a speaker", href: "/collaborate/speaker-request" }, { label: "Experts", href: "/experts" }, { label: "Press kit", href: "/press" }, { label: "हिन्दी", href: "/hi" }] },
   { label: "News", href: "/news" },
   { label: "Articles", href: "/articles" },

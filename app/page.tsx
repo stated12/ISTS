@@ -55,6 +55,13 @@ export default async function Home() {
           <div className="grid gap-4 sm:grid-cols-2">{HOME_PANELS.map((p) => <Card key={p.title} href={p.href}><h2 className="text-lg">{p.title}</h2><p className="mt-2 text-sm text-slate">{p.body}</p></Card>)}</div>
         </div>
       </Section>
+      <Section>
+        <div className="flex items-end justify-between gap-4"><h2 className="text-3xl">Learn free: courses and the Defence MBA</h2><Link href="/training">All courses</Link></div>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <Card href="/programmes/defence-mba"><Badge tone="gold">New · 12 weeks · Free</Badge><h3 className="mt-2 text-xl">Defence MBA Starter Programme</h3><p className="mt-2 text-sm text-slate">One module a week: economics, strategy, procurement, industry, logistics, innovation, leadership, law, finance, business development, risk and a capstone. Certificate for each week and for the programme.</p></Card>
+          <Card href="/training"><Badge tone="gold">50 free courses</Badge><h3 className="mt-2 text-xl">Courses for students, investors and everyone</h3><p className="mt-2 text-sm text-slate">Security and technology explained with comparisons from India and the world. Take the assessment and get a free certificate.</p></Card>
+        </div>
+      </Section>
       {latest.length > 0 && <Section tone="white"><div className="flex items-end justify-between gap-4"><h2 className="text-3xl">Latest articles</h2><Link href="/articles">All articles</Link></div>
         <div className="mt-6 grid gap-4 sm:grid-cols-3">{latest.map((a) => <Card key={a.slug} href={`/articles/${a.slug}`}>{a.cover_url && <img src={a.cover_url} alt={a.cover_alt ?? ""} loading="lazy" className="mb-3 h-36 w-full rounded object-cover" />}<h3 className="text-lg">{a.title}</h3><p className="mt-2 text-sm text-slate">{a.excerpt}</p><p className="mt-2 text-xs text-slate">{a.author_name}</p></Card>)}</div></Section>}
       <Section tone="white">
