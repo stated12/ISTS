@@ -2,14 +2,13 @@
 import { redirect } from "next/navigation";
 import { MBA_WEEKS } from "@/lib/content/courses";
 import { certCode } from "@/lib/quiz";
+import { PROGRAMME_SLUG, PROGRAMME_TITLE } from "@/lib/programme";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { adminConfigured } from "@/lib/supabase/env";
 import { allow } from "@/lib/ratelimit";
 import { sendEmail } from "@/lib/email";
 import { NOTICE_VERSION } from "@/lib/content/legal";
 
-export const PROGRAMME_SLUG = "defence-mba-starter";
-export const PROGRAMME_TITLE = "Defence MBA Starter Programme (12 weeks)";
 export type ProgrammeState = { message?: string };
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const site = () => (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, "");
