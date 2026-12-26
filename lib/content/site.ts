@@ -51,7 +51,8 @@ export const NAV: NavItem[] = [
     { label: "Expert Perspectives", href: "/publications?type=expert-perspective" } ] },
   { label: "People", href: "/people" },
   { label: "Programmes", href: "/programmes", children: [
-    { label: "All programmes", href: "/programmes" }, { label: "Defence MBA (12 weeks, free)", href: "/programmes/defence-mba" }, { label: "Free courses (50)", href: "/training" } ] },
+    { label: "All programmes", href: "/programmes" }, { label: "Classroom admissions (12 Jan 2027)", href: "/classes" }, { label: "Defence MBA (12 weeks, free)", href: "/programmes/defence-mba" }, { label: "Free courses (50)", href: "/training" } ] },
+  { label: "Classes · Apply", href: "/classes" },
   { label: "Defence MBA", href: "/programmes/defence-mba" },
   { label: "Collaborate", href: "/collaborate", children: [
     { label: "Universities", href: "/collaborate/university" }, { label: "Startups & MSMEs", href: "/collaborate/startup-industry" },

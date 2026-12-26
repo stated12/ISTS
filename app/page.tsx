@@ -55,6 +55,7 @@ export default async function Home() {
           <div className="grid gap-4 sm:grid-cols-2">{HOME_PANELS.map((p) => <Card key={p.title} href={p.href}><h2 className="text-lg">{p.title}</h2><p className="mt-2 text-sm text-slate">{p.body}</p></Card>)}</div>
         </div>
       </Section>
+      <section className="bg-navy py-8 text-ivory" aria-label="Admissions open"><Container><div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center"><div><p className="text-xs font-bold uppercase tracking-widest text-[#e3c577]">Admissions open · Classes begin 12 January 2027</p><h2 className="mt-1 font-serif text-2xl sm:text-3xl">Classroom programmes in Delhi, Gurgaon, Noida and Ahmedabad</h2><p className="mt-1 text-sm text-ivory/85">Lectures by senior veterans and experts. Defence MBA Starter, strategic learning programmes, courses and the Young Strategic Thinkers Fellowship.</p></div><div className="flex shrink-0 flex-wrap gap-3"><Button href="/collaborate/admissions">Apply now</Button><Button href="/classes" variant="ghost">Details</Button></div></div></Container></section>
       <Section>
         <div className="flex items-end justify-between gap-4"><h2 className="text-3xl">Learn free: courses and the Defence MBA</h2><Link href="/training">All courses</Link></div>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">

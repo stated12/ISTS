@@ -14,7 +14,7 @@ export function Footer() {
           <p className="mt-4 max-w-prose text-sm text-ivory/80">{SITE.footer}</p>
           <p className="mt-3 max-w-prose text-xs text-ivory/70">{SITE.notAgency}</p>
         </div>
-        <FooterCol title="Explore" links={[["Research", "/research"], ["Technology Observatory", "/observatory"], ["Publications", "/publications"], ["Programmes", "/programmes"], ["Events", "/events"], ["News", "/news"], ["Articles", "/articles"], ["Strategic Advisors", "/advisors"], ["Investors", "/investors"], ["Technology watchlist", "/investors/watchlist"], ["Courses (free)", "/training"], ["Defence MBA (12 weeks)", "/programmes/defence-mba"], ["Newsletter", "/newsletter"]]} />
+        <FooterCol title="Explore" links={[["Research", "/research"], ["Technology Observatory", "/observatory"], ["Publications", "/publications"], ["Programmes", "/programmes"], ["Events", "/events"], ["News", "/news"], ["Articles", "/articles"], ["Strategic Advisors", "/advisors"], ["Investors", "/investors"], ["Technology watchlist", "/investors/watchlist"], ["Classes & admissions", "/classes"], ["Courses (free)", "/training"], ["Defence MBA (12 weeks)", "/programmes/defence-mba"], ["Newsletter", "/newsletter"]]} />
         <FooterCol title="Institute" links={[["About", "/about"], ["Governance", "/about/governance"], ["People", "/people"], ["Collaborate", "/collaborate"], ["Join us", "/join"], ["Contact", "/contact"], ["Support us", "/support"], ["Press kit", "/press"], ["हिन्दी", "/hi"]]} />
       </div>
       <div className="border-t border-white/15">

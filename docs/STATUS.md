@@ -63,3 +63,8 @@ Honest limits: lesson text and questions were AI-drafted and have NOT been revie
 - Defence MBA Starter Programme: 12 weekly modules (`MBA_WEEKS`, slugs `defence-mba-week-NN`) at `/programmes/defence-mba`, each with a weekly assessment and certificate; programme certificate via `app/actions/programme.ts` (requires all 12 weekly certificates for the same email; emailed, or shown directly if email is not configured).
 - No new SQL. Regenerate content with `gen2/build.py` (reads `gen2/out/*.json` and `gen2/mba/*.json`).
 - v22 addendum: nav 'Courses' + 'Defence MBA' items, homepage 'Learn free' section, Programmes page lists courses and MBA, footer renamed.
+
+## v23 (2026-12-26)
+- Classroom admissions: /classes (Delhi, Gurgaon, Noida, Ahmedabad; classes from 12 Jan 2027), form /collaborate/admissions (phone required, programme, city), homepage banner, nav, footer, sitemap.
+- Lt Gen Anil Malik added as Chairman, Education & Capacity Building Council (SQL part 29, fallback list, photo cropped from poster). Confirm his written consent.
+- Fees, venues, timings and seat numbers are NOT published: none were provided.
